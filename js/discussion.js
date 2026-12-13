@@ -6,9 +6,15 @@ function renderTrang() {
   const user = layNguoiDangNhap();
 
   // Khách: hiện banner + lời nhắc; Thành viên: hiện form đăng bài
-  document.getElementById("hero").style.display = user === null ? "block" : "none";
-  document.getElementById("guest-box").style.display = user === null ? "block" : "none";
-  document.getElementById("composer").style.display = user === null ? "none" : "block";
+  if (user === null) {
+    document.getElementById("hero").style.display = "block";
+    document.getElementById("guest-box").style.display = "block";
+    document.getElementById("composer").style.display = "none";
+  } else {
+    document.getElementById("hero").style.display = "none";
+    document.getElementById("guest-box").style.display = "none";
+    document.getElementById("composer").style.display = "block";
+  }
 
   // Khách không dùng được bộ lọc "Bài của tôi", "Bạn bè", "Đã lưu"
   const loginOptions = document.querySelectorAll(".need-login");
@@ -153,7 +159,10 @@ function renderChuDeNoiBat() {
   for (let i = 0; i < topics.length && i < 5; i++) {
     html += "<li><span>" + xuLyKyTuDacBiet(topics[i].name) + "</span><b>" + topics[i].count + " bài</b></li>";
   }
-  document.getElementById("hot-topics").innerHTML = html === "" ? "<li>Chưa có chủ đề</li>" : html;
+  if (html === "") {
+    html = "<li>Chưa có chủ đề</li>";
+  }
+  document.getElementById("hot-topics").innerHTML = html;
 }
 
 // ---------- ĐĂNG BÀI / SỬA BÀI ----------
@@ -233,7 +242,11 @@ function guiBaiViet(event) {
     luuDuLieu();
     document.getElementById("post-form").reset();
     renderTrang();
-    hienThongBao(status === "pending" ? "Đã gửi bài, vui lòng chờ kiểm duyệt." : "Đã đăng bài.", "success");
+    if (status === "pending") {
+      hienThongBao("Đã gửi bài, vui lòng chờ kiểm duyệt.", "success");
+    } else {
+      hienThongBao("Đã đăng bài.", "success");
+    }
   } else {
     // ---- Lưu bài đang sửa ----
     const post = timBaiViet(editingPostId);
@@ -246,7 +259,11 @@ function guiBaiViet(event) {
     post.modNote = "";
     post.updatedAt = new Date().toISOString();
     luuDuLieu();
-    luuThongBaoChuyenTrang(status === "pending" ? "Đã lưu, bài viết đang chờ duyệt lại." : "Đã lưu thay đổi.");
+    if (status === "pending") {
+      luuThongBaoChuyenTrang("Đã lưu, bài viết đang chờ duyệt lại.");
+    } else {
+      luuThongBaoChuyenTrang("Đã lưu thay đổi.");
+    }
     location.href = "index.html";
   }
 }
@@ -289,6 +306,8 @@ document.getElementById("post-form").addEventListener("submit", guiBaiViet);
 renderTrang();
 
 // Đọc tham số "edit" trên thanh địa chỉ, ví dụ index.html?edit=p1
+// URLSearchParams giúp đọc phần sau dấu ? của địa chỉ trang.
+// params.get("edit") trả về id cần sửa, hoặc null nếu không có.
 const params = new URLSearchParams(location.search);
 if (params.get("edit") !== null) {
   batDauSua(params.get("edit"));

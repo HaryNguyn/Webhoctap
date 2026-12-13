@@ -84,9 +84,9 @@ function taoTheBaiViet(post) {
 
   // Các nút tương tác
   html += '<div class="actions">';
-  html += '<button class="action' + (liked ? " active" : "") + '" onclick="bayToCamXuc(\'post\', \'' + post.id + '\', \'like\')">👍 Thích (' + post.likes.length + ")</button>";
-  html += '<button class="action' + (disliked ? " active" : "") + '" onclick="bayToCamXuc(\'post\', \'' + post.id + '\', \'dislike\')">👎 Không thích (' + post.dislikes.length + ")</button>";
-  html += '<button class="action' + (saved ? " active" : "") + '" onclick="luuNoiDung(\'post\', \'' + post.id + '\')">' + (saved ? "★ Đã lưu" : "☆ Lưu") + "</button>";
+  html += '<button class="' + lopNut(liked) + '" onclick="bayToCamXuc(\'post\', \'' + post.id + '\', \'like\')">👍 Thích (' + post.likes.length + ")</button>";
+  html += '<button class="' + lopNut(disliked) + '" onclick="bayToCamXuc(\'post\', \'' + post.id + '\', \'dislike\')">👎 Không thích (' + post.dislikes.length + ")</button>";
+  html += '<button class="' + lopNut(saved) + '" onclick="luuNoiDung(\'post\', \'' + post.id + '\')">' + chuNutLuu(saved) + "</button>";
   if (isOwner) {
     html += '<a class="action" href="index.html?edit=' + post.id + '">✏️ Sửa</a>';
     html += '<button class="action action-danger" onclick="xoaNoiDung(\'post\', \'' + post.id + '\')">🗑 Xóa</button>';
@@ -156,11 +156,35 @@ function taoMotBinhLuan(comment) {
   return html;
 }
 
+// Lớp CSS của nút: nếu đang bật thì thêm chữ "active" để nút đổi màu
+function lopNut(dangBat) {
+  if (dangBat) {
+    return "action active";
+  }
+  return "action";
+}
+
+// Chữ trên nút Lưu
+function chuNutLuu(saved) {
+  if (saved) {
+    return "★ Đã lưu";
+  }
+  return "☆ Lưu";
+}
+
 // Form gửi bình luận (parentId = "" là bình luận mới, khác "" là trả lời)
 function taoFormBinhLuan(postId, parentId) {
-  const key = parentId === "" ? postId : parentId;
+  // Mỗi ô nhập cần một id riêng: bình luận mới dùng id bài, câu trả lời dùng id bình luận cha
+  let key = parentId;
+  if (parentId === "") {
+    key = postId;
+  }
   let html = '<form class="comment-form" onsubmit="guiBinhLuan(event, \'' + postId + '\', \'' + parentId + '\')">';
-  html += '<input id="comment-text-' + key + '" placeholder="' + (parentId === "" ? "Viết bình luận..." : "Viết câu trả lời...") + '" required>';
+  let placeholder = "Viết câu trả lời...";
+  if (parentId === "") {
+    placeholder = "Viết bình luận...";
+  }
+  html += '<input id="comment-text-' + key + '" placeholder="' + placeholder + '" required>';
   html += '<input id="comment-media-' + key + '" type="url" placeholder="Link ảnh/video (không bắt buộc)">';
   html += '<button class="btn btn-small" type="submit">Gửi</button>';
   html += "</form>";
@@ -203,9 +227,9 @@ function taoTheTaiLieu(doc) {
 
   html += '<div class="actions">';
   html += '<a class="btn btn-small" href="' + xuLyKyTuDacBiet(doc.link) + '" target="_blank">Mở tài liệu ↗</a>';
-  html += '<button class="action' + (liked ? " active" : "") + '" onclick="bayToCamXuc(\'document\', \'' + doc.id + '\', \'like\')">👍 ' + doc.likes.length + "</button>";
-  html += '<button class="action' + (disliked ? " active" : "") + '" onclick="bayToCamXuc(\'document\', \'' + doc.id + '\', \'dislike\')">👎 ' + doc.dislikes.length + "</button>";
-  html += '<button class="action' + (saved ? " active" : "") + '" onclick="luuNoiDung(\'document\', \'' + doc.id + '\')">' + (saved ? "★ Đã lưu" : "☆ Lưu") + "</button>";
+  html += '<button class="' + lopNut(liked) + '" onclick="bayToCamXuc(\'document\', \'' + doc.id + '\', \'like\')">👍 ' + doc.likes.length + "</button>";
+  html += '<button class="' + lopNut(disliked) + '" onclick="bayToCamXuc(\'document\', \'' + doc.id + '\', \'dislike\')">👎 ' + doc.dislikes.length + "</button>";
+  html += '<button class="' + lopNut(saved) + '" onclick="luuNoiDung(\'document\', \'' + doc.id + '\')">' + chuNutLuu(saved) + "</button>";
   if (isOwner) {
     html += '<a class="action" href="documents.html?edit=' + doc.id + '">✏️ Sửa</a>';
     html += '<button class="action action-danger" onclick="xoaNoiDung(\'document\', \'' + doc.id + '\')">🗑 Xóa</button>';
@@ -422,7 +446,11 @@ function guiBinhLuan(event, postId, parentId) {
     return;
   }
 
-  const key = parentId === "" ? postId : parentId;
+  // Mỗi ô nhập cần một id riêng: bình luận mới dùng id bài, câu trả lời dùng id bình luận cha
+  let key = parentId;
+  if (parentId === "") {
+    key = postId;
+  }
   const content = document.getElementById("comment-text-" + key).value.trim();
   const media = document.getElementById("comment-media-" + key).value.trim();
 
@@ -466,5 +494,9 @@ function guiBinhLuan(event, postId, parentId) {
 
   replyingCommentId = "";
   renderTrang();
-  hienThongBao(parentId === "" ? "Đã gửi bình luận." : "Đã gửi câu trả lời.", "success");
+  if (parentId === "") {
+    hienThongBao("Đã gửi bình luận.", "success");
+  } else {
+    hienThongBao("Đã gửi câu trả lời.", "success");
+  }
 }

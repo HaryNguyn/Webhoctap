@@ -1,4 +1,5 @@
-// Trả về người dùng đang đăng nhập, hoặc null nếu là khách
+// ---------- 1. NGƯỜI DÙNG ĐANG ĐĂNG NHẬP ----------
+// // Trả về người dùng đang đăng nhập, hoặc null nếu là khách
 function layNguoiDangNhap() {
   const userId = localStorage.getItem(LOGIN_KEY);
   if (userId === null) {
@@ -91,12 +92,13 @@ function duocXem(user, item) {
 // Mục đích: nếu người dùng gõ "<script>" thì chỉ hiện ra chữ,
 // không bị trình duyệt chạy như code (chống tấn công XSS).
 function xuLyKyTuDacBiet(text) {
-  return String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  let result = String(text);
+  result = result.replaceAll("&", "&amp;"); // phải đổi dấu & trước tiên
+  result = result.replaceAll("<", "&lt;");
+  result = result.replaceAll(">", "&gt;");
+  result = result.replaceAll('"', "&quot;");
+  result = result.replaceAll("'", "&#39;");
+  return result;
 }
 
 // Link hợp lệ phải bắt đầu bằng http:// hoặc https://
@@ -160,11 +162,15 @@ function taoAnhVideo(link) {
   }
 
   // Link YouTube: lấy mã video rồi nhúng bằng thẻ iframe
+  // Ví dụ: https://www.youtube.com/watch?v=abc123&t=10  ->  mã video là "abc123"
+  // split(x) cắt chuỗi tại x thành mảng; [1] là phần phía sau, [0] là phần phía trước
   let videoId = "";
   if (link.includes("youtube.com/watch?v=")) {
-    videoId = link.split("v=")[1].split("&")[0];
+    const phanSauV = link.split("v=")[1];      // "abc123&t=10"
+    videoId = phanSauV.split("&")[0];           // "abc123"
   } else if (link.includes("youtu.be/")) {
-    videoId = link.split("youtu.be/")[1].split("?")[0];
+    const phanSau = link.split("youtu.be/")[1]; // "abc123?t=10"
+    videoId = phanSau.split("?")[0];            // "abc123"
   }
   if (videoId !== "") {
     return '<iframe class="media media-youtube" src="https://www.youtube.com/embed/' + xuLyKyTuDacBiet(videoId)
@@ -182,7 +188,11 @@ function taoAnhVideo(link) {
 function hienThongBao(message, type) {
   const toast = document.getElementById("toast");
   toast.textContent = message;
-  toast.className = "toast show " + (type === "error" ? "toast-error" : "toast-success");
+  if (type === "error") {
+    toast.className = "toast show toast-error";
+  } else {
+    toast.className = "toast show toast-success";
+  }
   setTimeout(function () {
     toast.className = "toast";
   }, 3000);
@@ -212,25 +222,37 @@ function renderThanhMenu() {
   // Các link chỉ dành cho thành viên đã đăng nhập (Bạn bè, Cá nhân)
   const memberLinks = document.querySelectorAll(".member-only");
   for (let i = 0; i < memberLinks.length; i++) {
-    memberLinks[i].style.display = user === null ? "none" : "";
+    if (user === null) {
+      memberLinks[i].style.display = "none";
+    } else {
+      memberLinks[i].style.display = "";
+    }
   }
 
   // Link Kiểm duyệt chỉ hiện với mod
   const modLink = document.getElementById("mod-link");
-  modLink.style.display = laKiemDuyetVien(user) ? "" : "none";
+  if (laKiemDuyetVien(user)) {
+    modLink.style.display = "";
+  } else {
+    modLink.style.display = "none";
+  }
 
   if (user === null) {
     userArea.innerHTML =
       '<a class="btn btn-outline btn-small" href="login.html">Đăng nhập</a>' +
       '<a class="btn btn-small" href="register.html">Đăng ký</a>';
   } else {
+    let displayName = xuLyKyTuDacBiet(user.fullName);
+    if (laKiemDuyetVien(user)) {
+      displayName += " (Mod)";
+    }
     userArea.innerHTML =
       '<div class="bell-box">' +
       '<button class="bell" onclick="moThongBao()">🔔' + taoSoThongBao(user) + "</button>" +
       '<div id="notification-panel" class="notification-panel" style="display: none;"></div>' +
       "</div>" +
       taoAnhDaiDien(user.id) +
-      '<span class="user-name">' + xuLyKyTuDacBiet(user.fullName) + (laKiemDuyetVien(user) ? " (Mod)" : "") + "</span>" +
+      '<span class="user-name">' + displayName + "</span>" +
       '<button class="btn btn-outline btn-small" onclick="dangXuat()">Đăng xuất</button>';
   }
 }
@@ -280,7 +302,12 @@ function moThongBao() {
     html += '<p class="muted">Bạn chưa có thông báo nào.</p>';
   }
   for (let i = 0; i < list.length && i < 10; i++) {
-    html += '<a class="notification' + (list[i].read ? "" : " unread") + '" href="' + list[i].link + '">';
+    // Thông báo chưa đọc có thêm lớp "unread" để tô nền khác
+    let className = "notification";
+    if (!list[i].read) {
+      className = "notification unread";
+    }
+    html += '<a class="' + className + '" href="' + list[i].link + '">';
     html += xuLyKyTuDacBiet(list[i].text);
     html += '<span class="muted">' + dinhDangNgay(list[i].createdAt) + "</span></a>";
   }

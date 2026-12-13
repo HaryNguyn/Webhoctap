@@ -38,7 +38,10 @@ function renderLoiMoiDen() {
     }
   }
   document.getElementById("incoming-count").textContent = count;
-  document.getElementById("incoming-list").innerHTML = count === 0 ? '<p class="muted">Không có lời mời mới.</p>' : html;
+  if (count === 0) {
+    html = '<p class="muted">Không có lời mời mới.</p>';
+  }
+  document.getElementById("incoming-list").innerHTML = html;
 }
 
 // Lời mời mình đã gửi
@@ -55,7 +58,10 @@ function renderLoiMoiDaGui() {
     }
   }
   document.getElementById("outgoing-count").textContent = count;
-  document.getElementById("outgoing-list").innerHTML = count === 0 ? '<p class="muted">Bạn chưa gửi lời mời nào.</p>' : html;
+  if (count === 0) {
+    html = '<p class="muted">Bạn chưa gửi lời mời nào.</p>';
+  }
+  document.getElementById("outgoing-list").innerHTML = html;
 }
 
 // Danh sách bạn bè, kèm số bài và tài liệu bạn ấy chia sẻ mà mình xem được
@@ -83,7 +89,10 @@ function renderBanBe() {
       '<button class="btn btn-small btn-danger" onclick="huyKetBan(\'' + friend.id + '\')">Hủy kết bạn</button>');
   }
   document.getElementById("friend-count").textContent = me.friends.length;
-  document.getElementById("friend-list").innerHTML = html === "" ? '<p class="muted">Bạn chưa có bạn bè nào.</p>' : html;
+  if (html === "") {
+    html = '<p class="muted">Bạn chưa có bạn bè nào.</p>';
+  }
+  document.getElementById("friend-list").innerHTML = html;
 }
 
 // Kiểm tra giữa 2 người đã có lời mời đang chờ chưa (theo cả 2 chiều)
@@ -113,7 +122,10 @@ function renderGoiYKetBan() {
     html += taoDongNguoiDung(person,
       '<button class="btn btn-small" onclick="guiLoiMoi(\'' + person.id + '\')">Kết bạn</button>');
   }
-  document.getElementById("people-list").innerHTML = html === "" ? '<p class="muted">Không tìm thấy người phù hợp.</p>' : html;
+  if (html === "") {
+    html = '<p class="muted">Không tìm thấy người phù hợp.</p>';
+  }
+  document.getElementById("people-list").innerHTML = html;
 }
 
 // ---------- CÁC HÀNH ĐỘNG ----------

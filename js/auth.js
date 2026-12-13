@@ -46,6 +46,21 @@ function anHienMatKhau() {
   }
 }
 
+// Tên đăng nhập hợp lệ: dài 3-20 ký tự, chỉ gồm chữ a-z, số 0-9 và dấu _
+function laTenDangNhapHopLe(username) {
+  if (username.length < 3 || username.length > 20) {
+    return false;
+  }
+  const allowed = "abcdefghijklmnopqrstuvwxyz0123456789_";
+  // Duyệt từng ký tự, gặp ký tự không nằm trong danh sách cho phép thì sai
+  for (let i = 0; i < username.length; i++) {
+    if (!allowed.includes(username[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
 // ---------- ĐĂNG KÝ ----------
 function dangKy(event) {
   event.preventDefault();
@@ -56,10 +71,7 @@ function dangKy(event) {
   const confirmPassword = document.getElementById("reg-confirm").value;
   const agree = document.getElementById("agree").checked;
 
-  // Biểu thức chính quy: chỉ cho phép chữ a-z, số 0-9 và dấu _, dài 3-20 ký tự
-  const usernamePattern = /^[a-z0-9_]{3,20}$/;
-
-  if (!usernamePattern.test(username)) {
+  if (!laTenDangNhapHopLe(username)) {
     hienLoi("Tên đăng nhập dài 3-20 ký tự, chỉ gồm chữ không dấu, số và dấu _.");
     return;
   }

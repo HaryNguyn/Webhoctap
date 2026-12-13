@@ -9,10 +9,11 @@ function chuyenTab(name) {
   const names = ["queue", "reports", "stats"];
   for (let i = 0; i < names.length; i++) {
     const isActive = names[i] === name;
-    document.getElementById("panel-" + names[i]).style.display = isActive ? "block" : "none";
     if (isActive) {
+      document.getElementById("panel-" + names[i]).style.display = "block";
       document.getElementById("tab-" + names[i]).classList.add("active");
     } else {
+      document.getElementById("panel-" + names[i]).style.display = "none";
       document.getElementById("tab-" + names[i]).classList.remove("active");
     }
   }
@@ -41,7 +42,10 @@ function layTatCaNoiDung() {
 }
 
 function tenLoai(type) {
-  return type === "post" ? "Bài viết" : "Tài liệu";
+  if (type === "post") {
+    return "Bài viết";
+  }
+  return "Tài liệu";
 }
 
 // Đếm số báo cáo chưa xử lý của một nội dung
@@ -60,7 +64,11 @@ function tinhMucUuTien(item) {
   if (demBaoCaoChuaXuLy(item.id) > 0) {
     return 3;
   }
-  const waitDays = (Date.now() - new Date(item.createdAt).getTime()) / (1000 * 60 * 60 * 24);
+  // Thời gian trong JS tính bằng mili giây (1 giây = 1000 mili giây)
+  const now = new Date().getTime();                       // bây giờ
+  const created = new Date(item.createdAt).getTime();     // lúc đăng
+  const oneDay = 1000 * 60 * 60 * 24;                     // số mili giây của 1 ngày
+  const waitDays = (now - created) / oneDay;              // đã chờ bao nhiêu ngày
   if (waitDays >= 2) {
     return 2;
   }
@@ -133,7 +141,10 @@ function renderHangCho() {
     html += '<button class="btn btn-small btn-danger" onclick="loaiBoNoiDung(\'' + entry.type + '\', \'' + item.id + '\')">✖ Loại bỏ</button>';
     html += "</div></article>";
   }
-  document.getElementById("queue-list").innerHTML = html === "" ? '<p class="empty">Không có nội dung nào chờ duyệt. 🎉</p>' : html;
+  if (html === "") {
+    html = '<p class="empty">Không có nội dung nào chờ duyệt. 🎉</p>';
+  }
+  document.getElementById("queue-list").innerHTML = html;
 
   // Bảng nội dung đang chờ tác giả sửa
   let tableHtml = "";
@@ -143,7 +154,10 @@ function renderHangCho() {
         + xuLyKyTuDacBiet(layTenNguoiDung(all[i].item.authorId)) + "</td><td>" + xuLyKyTuDacBiet(all[i].item.modNote) + "</td></tr>";
     }
   }
-  document.getElementById("needs-edit-table").innerHTML = tableHtml === "" ? '<tr><td colspan="4">Không có.</td></tr>' : tableHtml;
+  if (tableHtml === "") {
+    tableHtml = '<tr><td colspan="4">Không có.</td></tr>';
+  }
+  document.getElementById("needs-edit-table").innerHTML = tableHtml;
 }
 
 // Tên ngắn của nội dung để ghi vào thông báo
@@ -215,13 +229,17 @@ function renderBaoCao() {
     }
     openCount++;
 
-    const entry = {
-      type: report.type,
-      item: item,
-      title: report.type === "post" ? item.title : item.name,
-      text: report.type === "post" ? item.content : item.description,
-      topic: report.type === "post" ? item.topic : item.subject
-    };
+    // Bài viết và tài liệu đặt tên thuộc tính khác nhau nên phải xét từng loại
+    const entry = { type: report.type, item: item };
+    if (report.type === "post") {
+      entry.title = item.title;
+      entry.text = item.content;
+      entry.topic = item.topic;
+    } else {
+      entry.title = item.name;
+      entry.text = item.description;
+      entry.topic = item.subject;
+    }
 
     html += '<article class="card report-card">';
     html += '<p class="mod-note"><b>Lý do báo cáo:</b> ' + xuLyKyTuDacBiet(report.reason) + "<br>"
@@ -237,7 +255,10 @@ function renderBaoCao() {
   }
 
   document.getElementById("report-count").textContent = openCount;
-  document.getElementById("report-list").innerHTML = html === "" ? '<p class="empty">Không có báo cáo nào cần xử lý.</p>' : html;
+  if (html === "") {
+    html = '<p class="empty">Không có báo cáo nào cần xử lý.</p>';
+  }
+  document.getElementById("report-list").innerHTML = html;
 
   // Lịch sử báo cáo đã xử lý (mới nhất ở trên)
   let historyHtml = "";
@@ -248,7 +269,10 @@ function renderBaoCao() {
         + "</td><td>" + xuLyKyTuDacBiet(report.reason) + "</td><td>" + xuLyKyTuDacBiet(report.result) + "</td></tr>";
     }
   }
-  document.getElementById("report-history").innerHTML = historyHtml === "" ? '<tr><td colspan="4">Chưa có.</td></tr>' : historyHtml;
+  if (historyHtml === "") {
+    historyHtml = '<tr><td colspan="4">Chưa có.</td></tr>';
+  }
+  document.getElementById("report-history").innerHTML = historyHtml;
 }
 
 function boQuaBaoCao(reportId) {

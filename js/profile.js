@@ -18,9 +18,17 @@ function renderThongTin() {
   document.getElementById("profile-name").textContent = me.fullName;
   document.getElementById("info-username").textContent = me.username;
   document.getElementById("info-email").textContent = me.email;
-  document.getElementById("info-role").textContent = laKiemDuyetVien(me) ? "Người kiểm duyệt" : "Thành viên";
+  if (laKiemDuyetVien(me)) {
+    document.getElementById("info-role").textContent = "Người kiểm duyệt";
+  } else {
+    document.getElementById("info-role").textContent = "Thành viên";
+  }
   document.getElementById("info-joined").textContent = new Date(me.createdAt).toLocaleDateString("vi-VN");
-  document.getElementById("info-bio").textContent = me.bio === "" ? "(Chưa có giới thiệu)" : me.bio;
+  if (me.bio === "") {
+    document.getElementById("info-bio").textContent = "(Chưa có giới thiệu)";
+  } else {
+    document.getElementById("info-bio").textContent = me.bio;
+  }
 }
 
 // 2. Thống kê
@@ -123,7 +131,10 @@ function renderDaLuu() {
       postHtml += taoTheBaiViet(post);
     }
   }
-  document.getElementById("saved-posts").innerHTML = postHtml === "" ? '<p class="empty">Chưa lưu bài viết nào.</p>' : postHtml;
+  if (postHtml === "") {
+    postHtml = '<p class="empty">Chưa lưu bài viết nào.</p>';
+  }
+  document.getElementById("saved-posts").innerHTML = postHtml;
 
   let docHtml = "";
   for (let i = 0; i < me.savedDocs.length; i++) {
@@ -132,7 +143,10 @@ function renderDaLuu() {
       docHtml += taoTheTaiLieu(doc);
     }
   }
-  document.getElementById("saved-docs").innerHTML = docHtml === "" ? '<p class="empty">Chưa lưu tài liệu nào.</p>' : docHtml;
+  if (docHtml === "") {
+    docHtml = '<p class="empty">Chưa lưu tài liệu nào.</p>';
+  }
+  document.getElementById("saved-docs").innerHTML = docHtml;
 }
 
 // ---------- SỬA THÔNG TIN ----------

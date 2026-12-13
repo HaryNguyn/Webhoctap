@@ -5,8 +5,13 @@ let editingDocId = "";
 function renderTrang() {
   const user = layNguoiDangNhap();
 
-  document.getElementById("guest-box").style.display = user === null ? "block" : "none";
-  document.getElementById("composer").style.display = user === null ? "none" : "block";
+  if (user === null) {
+    document.getElementById("guest-box").style.display = "block";
+    document.getElementById("composer").style.display = "none";
+  } else {
+    document.getElementById("guest-box").style.display = "none";
+    document.getElementById("composer").style.display = "block";
+  }
 
   const loginOptions = document.querySelectorAll(".need-login");
   for (let i = 0; i < loginOptions.length; i++) {
@@ -185,7 +190,11 @@ function guiTaiLieu(event) {
     luuDuLieu();
     document.getElementById("doc-form").reset();
     renderTrang();
-    hienThongBao(status === "pending" ? "Đã gửi tài liệu, vui lòng chờ kiểm duyệt." : "Đã chia sẻ tài liệu.", "success");
+    if (status === "pending") {
+      hienThongBao("Đã gửi tài liệu, vui lòng chờ kiểm duyệt.", "success");
+    } else {
+      hienThongBao("Đã chia sẻ tài liệu.", "success");
+    }
   } else {
     const doc = timTaiLieu(editingDocId);
     doc.name = name;
@@ -197,7 +206,11 @@ function guiTaiLieu(event) {
     doc.modNote = "";
     doc.updatedAt = new Date().toISOString();
     luuDuLieu();
-    luuThongBaoChuyenTrang(status === "pending" ? "Đã lưu, tài liệu đang chờ duyệt lại." : "Đã lưu thay đổi.");
+    if (status === "pending") {
+      luuThongBaoChuyenTrang("Đã lưu, tài liệu đang chờ duyệt lại.");
+    } else {
+      luuThongBaoChuyenTrang("Đã lưu thay đổi.");
+    }
     location.href = "documents.html";
   }
 }
@@ -238,6 +251,8 @@ function huySua() {
 document.getElementById("doc-form").addEventListener("submit", guiTaiLieu);
 renderTrang();
 
+// URLSearchParams giúp đọc phần sau dấu ? của địa chỉ trang.
+// params.get("edit") trả về id cần sửa, hoặc null nếu không có.
 const params = new URLSearchParams(location.search);
 if (params.get("edit") !== null) {
   batDauSua(params.get("edit"));
