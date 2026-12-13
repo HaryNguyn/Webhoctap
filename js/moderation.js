@@ -11,10 +11,10 @@ function chuyenTab(name) {
     const isActive = names[i] === name;
     if (isActive) {
       document.getElementById("panel-" + names[i]).style.display = "block";
-      document.getElementById("tab-" + names[i]).classList.add("active");
+      document.getElementById("tab-" + names[i]).className = "tab active";
     } else {
       document.getElementById("panel-" + names[i]).style.display = "none";
-      document.getElementById("tab-" + names[i]).classList.remove("active");
+      document.getElementById("tab-" + names[i]).className = "tab";
     }
   }
 }

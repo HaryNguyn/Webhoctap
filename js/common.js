@@ -220,7 +220,7 @@ function renderThanhMenu() {
   const userArea = document.getElementById("user-area");
 
   // Các link chỉ dành cho thành viên đã đăng nhập (Bạn bè, Cá nhân)
-  const memberLinks = document.querySelectorAll(".member-only");
+  const memberLinks = document.getElementsByClassName("member-only");
   for (let i = 0; i < memberLinks.length; i++) {
     if (user === null) {
       memberLinks[i].style.display = "none";
@@ -282,7 +282,7 @@ function taoSoThongBao(user) {
   if (unread === 0) {
     return "";
   }
-  return '<span class="bell-count">' + unread + "</span>";
+  return '<span id="bell-count" class="bell-count">' + unread + "</span>";
 }
 
 // Bấm chuông: hiện / ẩn danh sách thông báo
@@ -319,16 +319,21 @@ function moThongBao() {
     list[i].read = true;
   }
   luuDuLieu();
-  const count = document.querySelector(".bell-count");
+  const count = document.getElementById("bell-count");
   if (count !== null) {
-    count.remove();
+    count.style.display = "none";
   }
 }
 
 // Bật / tắt menu trên điện thoại (nút ☰)
 function moMenu() {
   const nav = document.getElementById("main-nav");
-  nav.classList.toggle("open");
+  // Đang đóng thì mở ra (thêm lớp "open"), đang mở thì đóng lại
+  if (nav.className === "nav") {
+    nav.className = "nav open";
+  } else {
+    nav.className = "nav";
+  }
 }
 
 // Chạy khi mở bất kỳ trang nào

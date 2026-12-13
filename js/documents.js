@@ -13,7 +13,7 @@ function renderTrang() {
     document.getElementById("composer").style.display = "block";
   }
 
-  const loginOptions = document.querySelectorAll(".need-login");
+  const loginOptions = document.getElementsByClassName("need-login");
   for (let i = 0; i < loginOptions.length; i++) {
     loginOptions[i].disabled = user === null;
   }
@@ -100,7 +100,16 @@ function renderDanhSachTaiLieu() {
       return b.likes.length - a.likes.length;
     }
     if (sort === "name") {
-      return a.name.localeCompare(b.name); // so sánh chữ theo bảng chữ cái
+      // So sánh tên theo bảng chữ cái: tên nhỏ hơn thì đứng trước
+      const nameA = a.name.toLowerCase();
+      const nameB = b.name.toLowerCase();
+      if (nameA < nameB) {
+        return -1;
+      }
+      if (nameA > nameB) {
+        return 1;
+      }
+      return 0;
     }
     return new Date(b.createdAt) - new Date(a.createdAt);
   });
@@ -248,7 +257,8 @@ function huySua() {
 }
 
 // ---------- CHẠY KHI MỞ TRANG ----------
-document.getElementById("doc-form").addEventListener("submit", guiTaiLieu);
+// Khi bấm nút gửi form thì chạy hàm guiTaiLieu
+document.getElementById("doc-form").onsubmit = guiTaiLieu;
 renderTrang();
 
 // URLSearchParams giúp đọc phần sau dấu ? của địa chỉ trang.

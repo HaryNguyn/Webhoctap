@@ -216,8 +216,8 @@ function doiMatKhau(event) {
 
 // ---------- CHẠY KHI MỞ TRANG ----------
 if (me !== null) {
-  document.getElementById("info-form").addEventListener("submit", luuThongTin);
-  document.getElementById("password-form").addEventListener("submit", doiMatKhau);
+  document.getElementById("info-form").onsubmit = luuThongTin;
+  document.getElementById("password-form").onsubmit = doiMatKhau;
   dienFormThongTin();
   renderTrang();
 }

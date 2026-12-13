@@ -17,7 +17,7 @@ function renderTrang() {
   }
 
   // Khách không dùng được bộ lọc "Bài của tôi", "Bạn bè", "Đã lưu"
-  const loginOptions = document.querySelectorAll(".need-login");
+  const loginOptions = document.getElementsByClassName("need-login");
   for (let i = 0; i < loginOptions.length; i++) {
     loginOptions[i].disabled = user === null;
   }
@@ -302,7 +302,8 @@ function huySua() {
 }
 
 // ---------- CHẠY KHI MỞ TRANG ----------
-document.getElementById("post-form").addEventListener("submit", guiBaiViet);
+// Khi bấm nút gửi form thì chạy hàm guiBaiViet
+document.getElementById("post-form").onsubmit = guiBaiViet;
 renderTrang();
 
 // Đọc tham số "edit" trên thanh địa chỉ, ví dụ index.html?edit=p1

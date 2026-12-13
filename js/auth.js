@@ -132,12 +132,13 @@ function dangKy(event) {
 }
 
 // ---------- GẮN SỰ KIỆN CHO FORM CÓ TRÊN TRANG ----------
+// Cú pháp: phanTu.onsubmit = tenHam;  (khi bấm nút gửi form thì chạy hàm đó)
 const loginForm = document.getElementById("login-form");
 if (loginForm !== null) {
-  loginForm.addEventListener("submit", dangNhap);
+  loginForm.onsubmit = dangNhap;
 }
 
 const registerForm = document.getElementById("register-form");
 if (registerForm !== null) {
-  registerForm.addEventListener("submit", dangKy);
+  registerForm.onsubmit = dangKy;
 }
