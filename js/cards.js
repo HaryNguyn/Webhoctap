@@ -2,7 +2,7 @@
 // FILE cards.js - THẺ BÀI VIẾT, THẺ TÀI LIỆU VÀ CÁC NÚT TƯƠNG TÁC
 // -------------------------------------------------------------
 // Dùng chung cho trang Thảo luận, Tài liệu và Cá nhân.
-// Mỗi trang phải tự viết hàm renderPage() để vẽ lại trang
+// Mỗi trang phải tự viết hàm renderTrang() để vẽ lại trang
 // sau khi người dùng bấm Thích, Lưu, Bình luận, ...
 // =============================================================
 
@@ -11,7 +11,7 @@ let replyingCommentId = "";
 
 // ---------- 1. TÌM BÀI VIẾT / TÀI LIỆU ----------
 
-function findPost(postId) {
+function timBaiViet(postId) {
   for (let i = 0; i < db.posts.length; i++) {
     if (db.posts[i].id === postId) {
       return db.posts[i];
@@ -20,7 +20,7 @@ function findPost(postId) {
   return null;
 }
 
-function findDocument(docId) {
+function timTaiLieu(docId) {
   for (let i = 0; i < db.documents.length; i++) {
     if (db.documents[i].id === docId) {
       return db.documents[i];
@@ -30,15 +30,15 @@ function findDocument(docId) {
 }
 
 // type = "post" thì tìm bài viết, type = "document" thì tìm tài liệu
-function findItem(type, id) {
+function timNoiDung(type, id) {
   if (type === "post") {
-    return findPost(id);
+    return timBaiViet(id);
   }
-  return findDocument(id);
+  return timTaiLieu(id);
 }
 
 // Lấy danh sách bình luận của một bài viết
-function getComments(postId) {
+function layBinhLuan(postId) {
   const result = [];
   for (let i = 0; i < db.comments.length; i++) {
     if (db.comments[i].postId === postId) {
@@ -50,10 +50,10 @@ function getComments(postId) {
 
 // ---------- 2. THẺ BÀI VIẾT ----------
 
-function postCardHtml(post) {
-  const user = getCurrentUser();
+function taoTheBaiViet(post) {
+  const user = layNguoiDangNhap();
   const isOwner = user !== null && user.id === post.authorId;
-  const comments = getComments(post.id);
+  const comments = layBinhLuan(post.id);
 
   // Kiểm tra người dùng đã thích / không thích / lưu bài này chưa
   let liked = false;
@@ -69,48 +69,48 @@ function postCardHtml(post) {
 
   // Phần đầu: tác giả, thời gian, phạm vi, trạng thái
   html += '<div class="card-head">';
-  html += '<div class="author">' + avatarHtml(post.authorId) + "<div>";
-  html += "<strong>" + escapeHtml(getUserName(post.authorId)) + "</strong>";
-  html += '<span class="muted">' + formatDate(post.createdAt) + "</span>";
+  html += '<div class="author">' + taoAnhDaiDien(post.authorId) + "<div>";
+  html += "<strong>" + xuLyKyTuDacBiet(layTenNguoiDung(post.authorId)) + "</strong>";
+  html += '<span class="muted">' + dinhDangNgay(post.createdAt) + "</span>";
   html += "</div></div>";
-  html += '<div class="badges">' + scopeBadge(post.scope);
-  if (isOwner || isMod(user)) {
-    html += statusBadge(post.status);
+  html += '<div class="badges">' + nhanPhamVi(post.scope);
+  if (isOwner || laKiemDuyetVien(user)) {
+    html += nhanTrangThai(post.status);
   }
   html += "</div></div>";
 
   // Nội dung bài viết
-  html += '<span class="topic">' + escapeHtml(post.topic) + "</span>";
-  html += "<h3>" + escapeHtml(post.title) + "</h3>";
-  html += '<p class="post-content">' + escapeHtml(post.content) + "</p>";
-  html += mediaHtml(post.media);
+  html += '<span class="topic">' + xuLyKyTuDacBiet(post.topic) + "</span>";
+  html += "<h3>" + xuLyKyTuDacBiet(post.title) + "</h3>";
+  html += '<p class="post-content">' + xuLyKyTuDacBiet(post.content) + "</p>";
+  html += taoAnhVideo(post.media);
 
   // Ghi chú của người kiểm duyệt (chỉ tác giả thấy)
   if (isOwner && post.modNote !== "") {
-    html += '<p class="mod-note"><b>Kiểm duyệt yêu cầu sửa:</b> ' + escapeHtml(post.modNote) + "</p>";
+    html += '<p class="mod-note"><b>Kiểm duyệt yêu cầu sửa:</b> ' + xuLyKyTuDacBiet(post.modNote) + "</p>";
   }
 
   // Các nút tương tác
   html += '<div class="actions">';
-  html += '<button class="action' + (liked ? " active" : "") + '" onclick="toggleReaction(\'post\', \'' + post.id + '\', \'like\')">👍 Thích (' + post.likes.length + ")</button>";
-  html += '<button class="action' + (disliked ? " active" : "") + '" onclick="toggleReaction(\'post\', \'' + post.id + '\', \'dislike\')">👎 Không thích (' + post.dislikes.length + ")</button>";
-  html += '<button class="action' + (saved ? " active" : "") + '" onclick="toggleSave(\'post\', \'' + post.id + '\')">' + (saved ? "★ Đã lưu" : "☆ Lưu") + "</button>";
+  html += '<button class="action' + (liked ? " active" : "") + '" onclick="bayToCamXuc(\'post\', \'' + post.id + '\', \'like\')">👍 Thích (' + post.likes.length + ")</button>";
+  html += '<button class="action' + (disliked ? " active" : "") + '" onclick="bayToCamXuc(\'post\', \'' + post.id + '\', \'dislike\')">👎 Không thích (' + post.dislikes.length + ")</button>";
+  html += '<button class="action' + (saved ? " active" : "") + '" onclick="luuNoiDung(\'post\', \'' + post.id + '\')">' + (saved ? "★ Đã lưu" : "☆ Lưu") + "</button>";
   if (isOwner) {
     html += '<a class="action" href="index.html?edit=' + post.id + '">✏️ Sửa</a>';
-    html += '<button class="action action-danger" onclick="deleteContent(\'post\', \'' + post.id + '\')">🗑 Xóa</button>';
+    html += '<button class="action action-danger" onclick="xoaNoiDung(\'post\', \'' + post.id + '\')">🗑 Xóa</button>';
   } else {
-    html += '<button class="action" onclick="reportContent(\'post\', \'' + post.id + '\')">🚩 Báo cáo</button>';
+    html += '<button class="action" onclick="baoCaoNoiDung(\'post\', \'' + post.id + '\')">🚩 Báo cáo</button>';
   }
   html += "</div>";
 
   // Phần bình luận
   html += '<div class="comments">';
   html += "<h4>Bình luận (" + comments.length + ")</h4>";
-  html += commentsHtml(post.id, comments);
+  html += taoDanhSachBinhLuan(post.id, comments);
   if (user === null) {
     html += '<p class="muted"><a href="login.html">Đăng nhập</a> để bình luận.</p>';
   } else {
-    html += commentFormHtml(post.id, "");
+    html += taoFormBinhLuan(post.id, "");
   }
   html += "</div>";
 
@@ -119,8 +119,8 @@ function postCardHtml(post) {
 }
 
 // Danh sách bình luận: bình luận gốc và các câu trả lời bên dưới
-function commentsHtml(postId, comments) {
-  const user = getCurrentUser();
+function taoDanhSachBinhLuan(postId, comments) {
+  const user = layNguoiDangNhap();
   let html = "";
 
   for (let i = 0; i < comments.length; i++) {
@@ -129,23 +129,23 @@ function commentsHtml(postId, comments) {
       continue; // bỏ qua câu trả lời, sẽ vẽ bên dưới bình luận cha
     }
     html += '<div class="comment">';
-    html += oneCommentHtml(comment);
+    html += taoMotBinhLuan(comment);
 
     // Nút trả lời
     if (user !== null) {
-      html += '<button class="link-button" onclick="showReplyForm(\'' + comment.id + '\')">↩ Trả lời</button>';
+      html += '<button class="link-button" onclick="hienOTraLoi(\'' + comment.id + '\')">↩ Trả lời</button>';
     }
 
     // Các câu trả lời của bình luận này
     html += '<div class="replies">';
     for (let j = 0; j < comments.length; j++) {
       if (comments[j].parentId === comment.id) {
-        html += '<div class="comment">' + oneCommentHtml(comments[j]) + "</div>";
+        html += '<div class="comment">' + taoMotBinhLuan(comments[j]) + "</div>";
       }
     }
     // Ô nhập câu trả lời (chỉ hiện khi bấm "Trả lời")
     if (replyingCommentId === comment.id) {
-      html += commentFormHtml(postId, comment.id);
+      html += taoFormBinhLuan(postId, comment.id);
     }
     html += "</div>";
 
@@ -155,19 +155,19 @@ function commentsHtml(postId, comments) {
 }
 
 // Nội dung của một bình luận
-function oneCommentHtml(comment) {
-  let html = '<div class="comment-head">' + avatarHtml(comment.authorId);
-  html += "<strong>" + escapeHtml(getUserName(comment.authorId)) + "</strong>";
-  html += '<span class="muted">' + formatDate(comment.createdAt) + "</span></div>";
-  html += "<p>" + escapeHtml(comment.content) + "</p>";
-  html += mediaHtml(comment.media);
+function taoMotBinhLuan(comment) {
+  let html = '<div class="comment-head">' + taoAnhDaiDien(comment.authorId);
+  html += "<strong>" + xuLyKyTuDacBiet(layTenNguoiDung(comment.authorId)) + "</strong>";
+  html += '<span class="muted">' + dinhDangNgay(comment.createdAt) + "</span></div>";
+  html += "<p>" + xuLyKyTuDacBiet(comment.content) + "</p>";
+  html += taoAnhVideo(comment.media);
   return html;
 }
 
 // Form gửi bình luận (parentId = "" là bình luận mới, khác "" là trả lời)
-function commentFormHtml(postId, parentId) {
+function taoFormBinhLuan(postId, parentId) {
   const key = parentId === "" ? postId : parentId;
-  let html = '<form class="comment-form" onsubmit="submitComment(event, \'' + postId + '\', \'' + parentId + '\')">';
+  let html = '<form class="comment-form" onsubmit="guiBinhLuan(event, \'' + postId + '\', \'' + parentId + '\')">';
   html += '<input id="comment-text-' + key + '" placeholder="' + (parentId === "" ? "Viết bình luận..." : "Viết câu trả lời...") + '" required>';
   html += '<input id="comment-media-' + key + '" type="url" placeholder="Link ảnh/video (không bắt buộc)">';
   html += '<button class="btn btn-small" type="submit">Gửi</button>';
@@ -177,8 +177,8 @@ function commentFormHtml(postId, parentId) {
 
 // ---------- 3. THẺ TÀI LIỆU ----------
 
-function documentCardHtml(doc) {
-  const user = getCurrentUser();
+function taoTheTaiLieu(doc) {
+  const user = layNguoiDangNhap();
   const isOwner = user !== null && user.id === doc.authorId;
 
   let liked = false;
@@ -194,31 +194,31 @@ function documentCardHtml(doc) {
   html += '<div class="doc-icon">📄</div>';
   html += '<div class="doc-body">';
 
-  html += '<div class="card-head"><h3>' + escapeHtml(doc.name) + "</h3>";
-  html += '<div class="badges">' + scopeBadge(doc.scope);
-  if (isOwner || isMod(user)) {
-    html += statusBadge(doc.status);
+  html += '<div class="card-head"><h3>' + xuLyKyTuDacBiet(doc.name) + "</h3>";
+  html += '<div class="badges">' + nhanPhamVi(doc.scope);
+  if (isOwner || laKiemDuyetVien(user)) {
+    html += nhanTrangThai(doc.status);
   }
   html += "</div></div>";
 
-  html += "<p>" + escapeHtml(doc.description) + "</p>";
-  html += '<p class="muted">Môn: <b>' + escapeHtml(doc.subject) + "</b> · Chia sẻ bởi "
-    + escapeHtml(getUserName(doc.authorId)) + " · " + formatDate(doc.createdAt) + "</p>";
+  html += "<p>" + xuLyKyTuDacBiet(doc.description) + "</p>";
+  html += '<p class="muted">Môn: <b>' + xuLyKyTuDacBiet(doc.subject) + "</b> · Chia sẻ bởi "
+    + xuLyKyTuDacBiet(layTenNguoiDung(doc.authorId)) + " · " + dinhDangNgay(doc.createdAt) + "</p>";
 
   if (isOwner && doc.modNote !== "") {
-    html += '<p class="mod-note"><b>Kiểm duyệt yêu cầu sửa:</b> ' + escapeHtml(doc.modNote) + "</p>";
+    html += '<p class="mod-note"><b>Kiểm duyệt yêu cầu sửa:</b> ' + xuLyKyTuDacBiet(doc.modNote) + "</p>";
   }
 
   html += '<div class="actions">';
-  html += '<a class="btn btn-small" href="' + escapeHtml(doc.link) + '" target="_blank">Mở tài liệu ↗</a>';
-  html += '<button class="action' + (liked ? " active" : "") + '" onclick="toggleReaction(\'document\', \'' + doc.id + '\', \'like\')">👍 ' + doc.likes.length + "</button>";
-  html += '<button class="action' + (disliked ? " active" : "") + '" onclick="toggleReaction(\'document\', \'' + doc.id + '\', \'dislike\')">👎 ' + doc.dislikes.length + "</button>";
-  html += '<button class="action' + (saved ? " active" : "") + '" onclick="toggleSave(\'document\', \'' + doc.id + '\')">' + (saved ? "★ Đã lưu" : "☆ Lưu") + "</button>";
+  html += '<a class="btn btn-small" href="' + xuLyKyTuDacBiet(doc.link) + '" target="_blank">Mở tài liệu ↗</a>';
+  html += '<button class="action' + (liked ? " active" : "") + '" onclick="bayToCamXuc(\'document\', \'' + doc.id + '\', \'like\')">👍 ' + doc.likes.length + "</button>";
+  html += '<button class="action' + (disliked ? " active" : "") + '" onclick="bayToCamXuc(\'document\', \'' + doc.id + '\', \'dislike\')">👎 ' + doc.dislikes.length + "</button>";
+  html += '<button class="action' + (saved ? " active" : "") + '" onclick="luuNoiDung(\'document\', \'' + doc.id + '\')">' + (saved ? "★ Đã lưu" : "☆ Lưu") + "</button>";
   if (isOwner) {
     html += '<a class="action" href="documents.html?edit=' + doc.id + '">✏️ Sửa</a>';
-    html += '<button class="action action-danger" onclick="deleteContent(\'document\', \'' + doc.id + '\')">🗑 Xóa</button>';
+    html += '<button class="action action-danger" onclick="xoaNoiDung(\'document\', \'' + doc.id + '\')">🗑 Xóa</button>';
   } else {
-    html += '<button class="action" onclick="reportContent(\'document\', \'' + doc.id + '\')">🚩 Báo cáo</button>';
+    html += '<button class="action" onclick="baoCaoNoiDung(\'document\', \'' + doc.id + '\')">🚩 Báo cáo</button>';
   }
   html += "</div>";
 
@@ -229,13 +229,13 @@ function documentCardHtml(doc) {
 // ---------- 4. CÁC HÀNH ĐỘNG KHI BẤM NÚT ----------
 
 // Thích / Không thích (bấm lần nữa để bỏ)
-function toggleReaction(type, id, reaction) {
-  const user = getCurrentUser();
+function bayToCamXuc(type, id, reaction) {
+  const user = layNguoiDangNhap();
   if (user === null) {
-    showToast("Hãy đăng nhập để bày tỏ cảm xúc.", "error");
+    hienThongBao("Hãy đăng nhập để bày tỏ cảm xúc.", "error");
     return;
   }
-  const item = findItem(type, id);
+  const item = timNoiDung(type, id);
 
   // Kiểm tra xem trước đó đã chọn cái này chưa
   let wasChosen;
@@ -246,8 +246,8 @@ function toggleReaction(type, id, reaction) {
   }
 
   // Xóa người dùng khỏi cả 2 danh sách thích và không thích
-  item.likes = removeFromList(item.likes, user.id);
-  item.dislikes = removeFromList(item.dislikes, user.id);
+  item.likes = xoaKhoiMang(item.likes, user.id);
+  item.dislikes = xoaKhoiMang(item.dislikes, user.id);
 
   // Nếu trước đó chưa chọn thì thêm vào danh sách vừa chọn
   if (!wasChosen) {
@@ -258,12 +258,12 @@ function toggleReaction(type, id, reaction) {
     }
   }
 
-  saveData();
-  renderPage();
+  luuDuLieu();
+  renderTrang();
 }
 
 // Trả về danh sách mới đã bỏ đi phần tử "value"
-function removeFromList(list, value) {
+function xoaKhoiMang(list, value) {
   const result = [];
   for (let i = 0; i < list.length; i++) {
     if (list[i] !== value) {
@@ -274,17 +274,17 @@ function removeFromList(list, value) {
 }
 
 // Lưu / Bỏ lưu bài viết hoặc tài liệu
-function toggleSave(type, id) {
-  const user = getCurrentUser();
+function luuNoiDung(type, id) {
+  const user = layNguoiDangNhap();
   if (user === null) {
-    showToast("Hãy đăng nhập để lưu nội dung.", "error");
+    hienThongBao("Hãy đăng nhập để lưu nội dung.", "error");
     return;
   }
 
   let message;
   if (type === "post") {
     if (user.savedPosts.includes(id)) {
-      user.savedPosts = removeFromList(user.savedPosts, id);
+      user.savedPosts = xoaKhoiMang(user.savedPosts, id);
       message = "Đã bỏ lưu bài viết.";
     } else {
       user.savedPosts.push(id);
@@ -292,7 +292,7 @@ function toggleSave(type, id) {
     }
   } else {
     if (user.savedDocs.includes(id)) {
-      user.savedDocs = removeFromList(user.savedDocs, id);
+      user.savedDocs = xoaKhoiMang(user.savedDocs, id);
       message = "Đã bỏ lưu tài liệu.";
     } else {
       user.savedDocs.push(id);
@@ -300,16 +300,16 @@ function toggleSave(type, id) {
     }
   }
 
-  saveData();
-  renderPage();
-  showToast(message, "success");
+  luuDuLieu();
+  renderTrang();
+  hienThongBao(message, "success");
 }
 
 // Báo cáo nội dung không phù hợp
-function reportContent(type, id) {
-  const user = getCurrentUser();
+function baoCaoNoiDung(type, id) {
+  const user = layNguoiDangNhap();
   if (user === null) {
-    showToast("Hãy đăng nhập để báo cáo nội dung.", "error");
+    hienThongBao("Hãy đăng nhập để báo cáo nội dung.", "error");
     return;
   }
 
@@ -317,7 +317,7 @@ function reportContent(type, id) {
   for (let i = 0; i < db.reports.length; i++) {
     const report = db.reports[i];
     if (report.targetId === id && report.reporterId === user.id && report.status === "open") {
-      showToast("Bạn đã báo cáo nội dung này rồi.", "error");
+      hienThongBao("Bạn đã báo cáo nội dung này rồi.", "error");
       return;
     }
   }
@@ -327,12 +327,12 @@ function reportContent(type, id) {
     return; // người dùng bấm Hủy
   }
   if (reason.trim().length < 5) {
-    showToast("Vui lòng ghi lý do cụ thể hơn (ít nhất 5 ký tự).", "error");
+    hienThongBao("Vui lòng ghi lý do cụ thể hơn (ít nhất 5 ký tự).", "error");
     return;
   }
 
   db.reports.push({
-    id: createId("r"),
+    id: taoId("r"),
     type: type,
     targetId: id,
     reporterId: user.id,
@@ -340,33 +340,33 @@ function reportContent(type, id) {
     status: "open",
     createdAt: new Date().toISOString()
   });
-  saveData();
-  showToast("Đã gửi báo cáo. Người kiểm duyệt sẽ xem xét.", "success");
+  luuDuLieu();
+  hienThongBao("Đã gửi báo cáo. Người kiểm duyệt sẽ xem xét.", "success");
 }
 
 // Xóa bài viết hoặc tài liệu (tác giả xóa bài của mình, mod xóa khi kiểm duyệt)
-function deleteContent(type, id) {
-  const user = getCurrentUser();
-  const item = findItem(type, id);
+function xoaNoiDung(type, id) {
+  const user = layNguoiDangNhap();
+  const item = timNoiDung(type, id);
   if (item === null || user === null) {
     return;
   }
   const isOwner = user.id === item.authorId;
-  if (!isOwner && !isMod(user)) {
-    showToast("Bạn không có quyền xóa nội dung này.", "error");
+  if (!isOwner && !laKiemDuyetVien(user)) {
+    hienThongBao("Bạn không có quyền xóa nội dung này.", "error");
     return;
   }
   if (!confirm("Bạn chắc chắn muốn xóa? Không thể khôi phục.")) {
     return;
   }
 
-  removeContent(type, id);
-  renderPage();
-  showToast("Đã xóa nội dung.", "success");
+  goNoiDung(type, id);
+  renderTrang();
+  hienThongBao("Đã xóa nội dung.", "success");
 }
 
 // Gỡ hẳn nội dung khỏi dữ liệu cùng mọi thứ liên quan
-function removeContent(type, id) {
+function goNoiDung(type, id) {
   if (type === "post") {
     // Xóa bài viết
     const newPosts = [];
@@ -397,8 +397,8 @@ function removeContent(type, id) {
 
   // Bỏ nội dung khỏi danh sách đã lưu của mọi người
   for (let i = 0; i < db.users.length; i++) {
-    db.users[i].savedPosts = removeFromList(db.users[i].savedPosts, id);
-    db.users[i].savedDocs = removeFromList(db.users[i].savedDocs, id);
+    db.users[i].savedPosts = xoaKhoiMang(db.users[i].savedPosts, id);
+    db.users[i].savedDocs = xoaKhoiMang(db.users[i].savedDocs, id);
   }
 
   // Đóng các báo cáo về nội dung này
@@ -409,23 +409,23 @@ function removeContent(type, id) {
     }
   }
 
-  saveData();
+  luuDuLieu();
 }
 
 // Hiện / ẩn ô trả lời bình luận
-function showReplyForm(commentId) {
+function hienOTraLoi(commentId) {
   if (replyingCommentId === commentId) {
     replyingCommentId = "";
   } else {
     replyingCommentId = commentId;
   }
-  renderPage();
+  renderTrang();
 }
 
 // Gửi bình luận hoặc câu trả lời
-function submitComment(event, postId, parentId) {
+function guiBinhLuan(event, postId, parentId) {
   event.preventDefault(); // chặn form tải lại trang
-  const user = getCurrentUser();
+  const user = layNguoiDangNhap();
   if (user === null) {
     return;
   }
@@ -435,16 +435,16 @@ function submitComment(event, postId, parentId) {
   const media = document.getElementById("comment-media-" + key).value.trim();
 
   if (content === "") {
-    showToast("Bạn chưa nhập nội dung bình luận.", "error");
+    hienThongBao("Bạn chưa nhập nội dung bình luận.", "error");
     return;
   }
-  if (media !== "" && !isValidLink(media)) {
-    showToast("Link ảnh/video phải bắt đầu bằng http:// hoặc https://", "error");
+  if (media !== "" && !laLinkHopLe(media)) {
+    hienThongBao("Link ảnh/video phải bắt đầu bằng http:// hoặc https://", "error");
     return;
   }
 
   db.comments.push({
-    id: createId("c"),
+    id: taoId("c"),
     postId: postId,
     parentId: parentId,
     authorId: user.id,
@@ -452,9 +452,27 @@ function submitComment(event, postId, parentId) {
     media: media,
     createdAt: new Date().toISOString()
   });
-  saveData();
+
+  // Gửi thông báo cho tác giả bài viết (không tự thông báo cho chính mình)
+  const post = timBaiViet(postId);
+  if (post.authorId !== user.id) {
+    themThongBao(post.authorId, user.fullName + " đã bình luận bài viết \"" + post.title + "\".", "index.html");
+  }
+  // Nếu là câu trả lời: thông báo thêm cho người viết bình luận gốc
+  if (parentId !== "") {
+    let parentAuthorId = "";
+    for (let i = 0; i < db.comments.length; i++) {
+      if (db.comments[i].id === parentId) {
+        parentAuthorId = db.comments[i].authorId;
+      }
+    }
+    if (parentAuthorId !== user.id && parentAuthorId !== post.authorId) {
+      themThongBao(parentAuthorId, user.fullName + " đã trả lời bình luận của bạn.", "index.html");
+    }
+  }
+  luuDuLieu();
 
   replyingCommentId = "";
-  renderPage();
-  showToast(parentId === "" ? "Đã gửi bình luận." : "Đã gửi câu trả lời.", "success");
+  renderTrang();
+  hienThongBao(parentId === "" ? "Đã gửi bình luận." : "Đã gửi câu trả lời.", "success");
 }

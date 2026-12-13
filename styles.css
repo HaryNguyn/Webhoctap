@@ -833,6 +833,75 @@ tbody tr:hover {
   background: var(--danger);
 }
 
+/* Nút chuông thông báo trên thanh menu */
+.bell-box {
+  position: relative;   /* để khung thông báo bám theo nút chuông */
+}
+
+.bell {
+  position: relative;
+  font-size: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+/* Số thông báo chưa đọc: chấm đỏ ở góc chuông */
+.bell-count {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--danger);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+/* Khung danh sách thông báo */
+.notification-panel {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  width: 320px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  padding: 12px;
+  z-index: 20;
+}
+
+.notification {
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notification:hover {
+  background: var(--bg);
+  text-decoration: none;
+}
+
+.notification .muted {
+  display: block;
+  font-size: 12px;
+}
+
+/* Thông báo chưa đọc có nền xanh nhạt */
+.notification.unread {
+  background: var(--primary-light);
+}
+
 /* ---------- 14. RESPONSIVE (MÀN HÌNH NHỎ) ---------- */
 
 /* Máy tính bảng: từ 900px trở xuống */
@@ -875,6 +944,17 @@ tbody tr:hover {
 
   .user-area {
     flex-wrap: wrap;
+  }
+
+  /* Trên điện thoại khung thông báo không nổi, mà nằm ngay dưới chuông */
+  .bell-box {
+    width: 100%;
+  }
+
+  .notification-panel {
+    position: static;
+    width: 100%;
+    margin-top: 6px;
   }
 
   .hero-inner {

@@ -18,7 +18,7 @@
         <img src="assets/hnue-logo.jpg" alt="Logo HNUE">
         <span>Study<b>Hub</b></span>
       </a>
-      <button class="menu-button" onclick="toggleMenu()" aria-label="Mở menu">☰</button>
+      <button class="menu-button" onclick="moMenu()" aria-label="Mở menu">☰</button>
       <nav id="main-nav" class="nav">
         <ul>
           <li><a href="index.html">Thảo luận</a></li>
@@ -38,9 +38,9 @@
 
     <!-- Các nút chuyển tab -->
     <div class="tabs">
-      <button id="tab-queue" class="tab active" onclick="showTab('queue')">Hàng chờ duyệt <span id="queue-count" class="badge">0</span></button>
-      <button id="tab-reports" class="tab" onclick="showTab('reports')">Báo cáo <span id="report-count" class="badge">0</span></button>
-      <button id="tab-stats" class="tab" onclick="showTab('stats')">Thống kê</button>
+      <button id="tab-queue" class="tab active" onclick="chuyenTab('queue')">Hàng chờ duyệt <span id="queue-count" class="badge">0</span></button>
+      <button id="tab-reports" class="tab" onclick="chuyenTab('reports')">Báo cáo <span id="report-count" class="badge">0</span></button>
+      <button id="tab-stats" class="tab" onclick="chuyenTab('stats')">Thống kê</button>
     </div>
 
     <!-- TAB 1: HÀNG CHỜ DUYỆT -->
@@ -158,7 +158,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p>© 2026 StudyHub - Website thảo luận và chia sẻ tài nguyên học tập</p>
-      <p><button class="link-button" onclick="resetData()">Khôi phục dữ liệu mẫu</button></p>
+      <p><button class="link-button" onclick="khoiPhucDuLieuMau()">Khôi phục dữ liệu mẫu</button></p>
     </div>
   </footer>
 

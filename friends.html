@@ -18,7 +18,7 @@
         <img src="assets/hnue-logo.jpg" alt="Logo HNUE">
         <span>Study<b>Hub</b></span>
       </a>
-      <button class="menu-button" onclick="toggleMenu()" aria-label="Mở menu">☰</button>
+      <button class="menu-button" onclick="moMenu()" aria-label="Mở menu">☰</button>
       <nav id="main-nav" class="nav">
         <ul>
           <li><a href="index.html">Thảo luận</a></li>
@@ -60,7 +60,7 @@
       <section class="card">
         <h3>🔍 Tìm bạn mới</h3>
         <form class="filter-bar" onsubmit="event.preventDefault()">
-          <input id="search-people" type="search" placeholder="Tìm theo tên hoặc tên đăng nhập..." oninput="renderPage()">
+          <input id="search-people" type="search" placeholder="Tìm theo tên hoặc tên đăng nhập..." oninput="renderTrang()">
         </form>
         <div id="people-list"></div>
       </section>
@@ -72,7 +72,7 @@
     <div class="container footer-inner">
       <p>© 2026 StudyHub - Website thảo luận và chia sẻ tài nguyên học tập</p>
       <p>Tài khoản thử: <b>an / 123456</b> (người dùng) · <b>mod / 123456</b> (kiểm duyệt)
-        · <button class="link-button" onclick="resetData()">Khôi phục dữ liệu mẫu</button></p>
+        · <button class="link-button" onclick="khoiPhucDuLieuMau()">Khôi phục dữ liệu mẫu</button></p>
     </div>
   </footer>
 

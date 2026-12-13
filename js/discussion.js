@@ -9,8 +9,8 @@
 let editingPostId = "";
 
 // ---------- VẼ LẠI TRANG ----------
-function renderPage() {
-  const user = getCurrentUser();
+function renderTrang() {
+  const user = layNguoiDangNhap();
 
   // Khách: hiện banner + lời nhắc; Thành viên: hiện form đăng bài
   document.getElementById("hero").style.display = user === null ? "block" : "none";
@@ -23,17 +23,17 @@ function renderPage() {
     loginOptions[i].disabled = user === null;
   }
 
-  renderTopicFilter();
-  renderPostList();
-  renderHotTopics();
+  renderBoLocChuDe();
+  renderDanhSachBaiViet();
+  renderChuDeNoiBat();
 }
 
 // Lấy các bài mà người dùng hiện tại được phép xem
-function getVisiblePosts() {
-  const user = getCurrentUser();
+function layBaiVietDuocXem() {
+  const user = layNguoiDangNhap();
   const result = [];
   for (let i = 0; i < db.posts.length; i++) {
-    if (canView(user, db.posts[i])) {
+    if (duocXem(user, db.posts[i])) {
       result.push(db.posts[i]);
     }
   }
@@ -41,10 +41,10 @@ function getVisiblePosts() {
 }
 
 // Tạo các lựa chọn trong ô "Tất cả chủ đề" từ dữ liệu thật
-function renderTopicFilter() {
+function renderBoLocChuDe() {
   const select = document.getElementById("topic-filter");
   const oldValue = select.value; // nhớ lựa chọn cũ
-  const posts = getVisiblePosts();
+  const posts = layBaiVietDuocXem();
 
   // Lấy danh sách chủ đề, không trùng lặp
   const topics = [];
@@ -57,21 +57,21 @@ function renderTopicFilter() {
 
   let html = '<option value="">Tất cả chủ đề</option>';
   for (let i = 0; i < topics.length; i++) {
-    html += '<option value="' + escapeHtml(topics[i]) + '">' + escapeHtml(topics[i]) + "</option>";
+    html += '<option value="' + xuLyKyTuDacBiet(topics[i]) + '">' + xuLyKyTuDacBiet(topics[i]) + "</option>";
   }
   select.innerHTML = html;
   select.value = oldValue; // chọn lại giá trị cũ
 }
 
 // Vẽ danh sách bài viết sau khi tìm kiếm, lọc và sắp xếp
-function renderPostList() {
-  const user = getCurrentUser();
+function renderDanhSachBaiViet() {
+  const user = layNguoiDangNhap();
   const keyword = document.getElementById("search-input").value.trim().toLowerCase();
   const topic = document.getElementById("topic-filter").value;
   const type = document.getElementById("type-filter").value;
   const sort = document.getElementById("sort-select").value;
 
-  const allPosts = getVisiblePosts();
+  const allPosts = layBaiVietDuocXem();
   const posts = [];
 
   for (let i = 0; i < allPosts.length; i++) {
@@ -90,13 +90,13 @@ function renderPostList() {
     if (type === "helpful" && post.likes.length <= post.dislikes.length) {
       continue;
     }
-    if (type === "interested" && getComments(post.id).length === 0) {
+    if (type === "interested" && layBinhLuan(post.id).length === 0) {
       continue;
     }
     if (type === "mine" && (user === null || post.authorId !== user.id)) {
       continue;
     }
-    if (type === "friends" && !isFriend(user, post.authorId)) {
+    if (type === "friends" && !laBanBe(user, post.authorId)) {
       continue;
     }
     if (type === "saved" && (user === null || !user.savedPosts.includes(post.id))) {
@@ -114,7 +114,7 @@ function renderPostList() {
       return b.likes.length - a.likes.length;
     }
     if (sort === "comments") {
-      return getComments(b.id).length - getComments(a.id).length;
+      return layBinhLuan(b.id).length - layBinhLuan(a.id).length;
     }
     return new Date(b.createdAt) - new Date(a.createdAt); // mới nhất
   });
@@ -128,14 +128,14 @@ function renderPostList() {
   }
   let html = "";
   for (let i = 0; i < posts.length; i++) {
-    html += postCardHtml(posts[i]);
+    html += taoTheBaiViet(posts[i]);
   }
   list.innerHTML = html;
 }
 
 // Chủ đề nổi bật: đếm số bài của mỗi chủ đề, lấy 5 chủ đề nhiều nhất
-function renderHotTopics() {
-  const posts = getVisiblePosts();
+function renderChuDeNoiBat() {
+  const posts = layBaiVietDuocXem();
   const topics = []; // mỗi phần tử: { name: "Toán học", count: 2 }
 
   for (let i = 0; i < posts.length; i++) {
@@ -158,7 +158,7 @@ function renderHotTopics() {
 
   let html = "";
   for (let i = 0; i < topics.length && i < 5; i++) {
-    html += "<li><span>" + escapeHtml(topics[i].name) + "</span><b>" + topics[i].count + " bài</b></li>";
+    html += "<li><span>" + xuLyKyTuDacBiet(topics[i].name) + "</span><b>" + topics[i].count + " bài</b></li>";
   }
   document.getElementById("hot-topics").innerHTML = html === "" ? "<li>Chưa có chủ đề</li>" : html;
 }
@@ -166,7 +166,7 @@ function renderHotTopics() {
 // ---------- ĐĂNG BÀI / SỬA BÀI ----------
 
 // Lấy giá trị của nút radio đang được chọn
-function getCheckedScope() {
+function layPhamViDaChon() {
   const radios = document.getElementsByName("post-scope");
   for (let i = 0; i < radios.length; i++) {
     if (radios[i].checked) {
@@ -176,7 +176,7 @@ function getCheckedScope() {
   return "public";
 }
 
-function setCheckedScope(scope) {
+function chonPhamVi(scope) {
   const radios = document.getElementsByName("post-scope");
   for (let i = 0; i < radios.length; i++) {
     radios[i].checked = radios[i].value === scope;
@@ -184,9 +184,9 @@ function setCheckedScope(scope) {
 }
 
 // Xử lý khi bấm nút "Đăng bài" / "Lưu thay đổi"
-function submitPost(event) {
+function guiBaiViet(event) {
   event.preventDefault();
-  const user = getCurrentUser();
+  const user = layNguoiDangNhap();
   if (user === null) {
     return;
   }
@@ -195,36 +195,36 @@ function submitPost(event) {
   const content = document.getElementById("post-content").value.trim();
   const topic = document.getElementById("post-topic").value.trim();
   const media = document.getElementById("post-media").value.trim();
-  const scope = getCheckedScope();
+  const scope = layPhamViDaChon();
 
   // Kiểm tra dữ liệu nhập
   if (title.length < 5) {
-    showToast("Tiêu đề cần ít nhất 5 ký tự.", "error");
+    hienThongBao("Tiêu đề cần ít nhất 5 ký tự.", "error");
     return;
   }
   if (content.length < 10) {
-    showToast("Nội dung cần ít nhất 10 ký tự.", "error");
+    hienThongBao("Nội dung cần ít nhất 10 ký tự.", "error");
     return;
   }
   if (topic === "") {
-    showToast("Vui lòng nhập chủ đề.", "error");
+    hienThongBao("Vui lòng nhập chủ đề.", "error");
     return;
   }
-  if (media !== "" && !isValidLink(media)) {
-    showToast("Link ảnh/video phải bắt đầu bằng http:// hoặc https://", "error");
+  if (media !== "" && !laLinkHopLe(media)) {
+    hienThongBao("Link ảnh/video phải bắt đầu bằng http:// hoặc https://", "error");
     return;
   }
 
   // Bài của mod hoặc bài "Chỉ mình tôi" không cần duyệt
   let status = "pending";
-  if (isMod(user) || scope === "onlyme") {
+  if (laKiemDuyetVien(user) || scope === "onlyme") {
     status = "approved";
   }
 
   if (editingPostId === "") {
     // ---- Tạo bài mới ----
     db.posts.push({
-      id: createId("p"),
+      id: taoId("p"),
       authorId: user.id,
       title: title,
       content: content,
@@ -237,13 +237,13 @@ function submitPost(event) {
       dislikes: [],
       createdAt: new Date().toISOString()
     });
-    saveData();
+    luuDuLieu();
     document.getElementById("post-form").reset();
-    renderPage();
-    showToast(status === "pending" ? "Đã gửi bài, vui lòng chờ kiểm duyệt." : "Đã đăng bài.", "success");
+    renderTrang();
+    hienThongBao(status === "pending" ? "Đã gửi bài, vui lòng chờ kiểm duyệt." : "Đã đăng bài.", "success");
   } else {
     // ---- Lưu bài đang sửa ----
-    const post = findPost(editingPostId);
+    const post = timBaiViet(editingPostId);
     post.title = title;
     post.content = content;
     post.topic = topic;
@@ -252,18 +252,18 @@ function submitPost(event) {
     post.status = status;  // sửa xong phải duyệt lại
     post.modNote = "";
     post.updatedAt = new Date().toISOString();
-    saveData();
-    setFlashMessage(status === "pending" ? "Đã lưu, bài viết đang chờ duyệt lại." : "Đã lưu thay đổi.");
+    luuDuLieu();
+    luuThongBaoChuyenTrang(status === "pending" ? "Đã lưu, bài viết đang chờ duyệt lại." : "Đã lưu thay đổi.");
     location.href = "index.html";
   }
 }
 
 // Mở form ở chế độ sửa bài (khi địa chỉ có dạng index.html?edit=p1)
-function startEdit(postId) {
-  const user = getCurrentUser();
-  const post = findPost(postId);
+function batDauSua(postId) {
+  const user = layNguoiDangNhap();
+  const post = timBaiViet(postId);
   if (post === null || user === null || post.authorId !== user.id) {
-    showToast("Bạn chỉ có thể sửa bài viết của mình.", "error");
+    hienThongBao("Bạn chỉ có thể sửa bài viết của mình.", "error");
     return;
   }
 
@@ -276,7 +276,7 @@ function startEdit(postId) {
   document.getElementById("post-content").value = post.content;
   document.getElementById("post-topic").value = post.topic;
   document.getElementById("post-media").value = post.media;
-  setCheckedScope(post.scope);
+  chonPhamVi(post.scope);
 
   // Hiện ghi chú của người kiểm duyệt nếu có
   if (post.modNote !== "") {
@@ -287,16 +287,16 @@ function startEdit(postId) {
   document.getElementById("composer").scrollIntoView();
 }
 
-function cancelEdit() {
+function huySua() {
   location.href = "index.html";
 }
 
 // ---------- CHẠY KHI MỞ TRANG ----------
-document.getElementById("post-form").addEventListener("submit", submitPost);
-renderPage();
+document.getElementById("post-form").addEventListener("submit", guiBaiViet);
+renderTrang();
 
 // Đọc tham số "edit" trên thanh địa chỉ, ví dụ index.html?edit=p1
 const params = new URLSearchParams(location.search);
 if (params.get("edit") !== null) {
-  startEdit(params.get("edit"));
+  batDauSua(params.get("edit"));
 }

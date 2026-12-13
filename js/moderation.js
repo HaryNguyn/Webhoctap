@@ -8,14 +8,14 @@
 //  3. Thống kê: chủ đề được quan tâm, nội dung hữu ích, ...
 // =============================================================
 
-const me = requireLogin();
-if (me !== null && !isMod(me)) {
-  setFlashMessage("Chỉ người kiểm duyệt mới vào được trang này.");
+const me = batBuocDangNhap();
+if (me !== null && !laKiemDuyetVien(me)) {
+  luuThongBaoChuyenTrang("Chỉ người kiểm duyệt mới vào được trang này.");
   location.href = "index.html";
 }
 
 // ---------- CHUYỂN TAB ----------
-function showTab(name) {
+function chuyenTab(name) {
   const names = ["queue", "reports", "stats"];
   for (let i = 0; i < names.length; i++) {
     const isActive = names[i] === name;
@@ -33,29 +33,29 @@ function showTab(name) {
 // Gom bài viết và tài liệu thành 1 danh sách chung để dễ xử lý.
 // Mỗi phần tử: { type, item, title, text, topic }
 // Chỉ lấy nội dung mod được xem (không lấy "Chỉ mình tôi" của người khác)
-function getAllContent() {
+function layTatCaNoiDung() {
   const result = [];
   for (let i = 0; i < db.posts.length; i++) {
     const post = db.posts[i];
-    if (canView(me, post)) {
+    if (duocXem(me, post)) {
       result.push({ type: "post", item: post, title: post.title, text: post.content, topic: post.topic });
     }
   }
   for (let i = 0; i < db.documents.length; i++) {
     const doc = db.documents[i];
-    if (canView(me, doc)) {
+    if (duocXem(me, doc)) {
       result.push({ type: "document", item: doc, title: doc.name, text: doc.description, topic: doc.subject });
     }
   }
   return result;
 }
 
-function typeText(type) {
+function tenLoai(type) {
   return type === "post" ? "Bài viết" : "Tài liệu";
 }
 
 // Đếm số báo cáo chưa xử lý của một nội dung
-function countOpenReports(itemId) {
+function demBaoCaoChuaXuLy(itemId) {
   let count = 0;
   for (let i = 0; i < db.reports.length; i++) {
     if (db.reports[i].targetId === itemId && db.reports[i].status === "open") {
@@ -66,8 +66,8 @@ function countOpenReports(itemId) {
 }
 
 // Tính mức ưu tiên: 3 = Cao, 2 = Trung bình, 1 = Thấp
-function getPriority(item) {
-  if (countOpenReports(item.id) > 0) {
+function tinhMucUuTien(item) {
+  if (demBaoCaoChuaXuLy(item.id) > 0) {
     return 3;
   }
   const waitDays = (Date.now() - new Date(item.createdAt).getTime()) / (1000 * 60 * 60 * 24);
@@ -77,14 +77,14 @@ function getPriority(item) {
   return 1;
 }
 
-function priorityBadge(level) {
+function nhanUuTien(level) {
   if (level === 3) return '<span class="badge badge-high">Ưu tiên cao</span>';
   if (level === 2) return '<span class="badge badge-medium">Ưu tiên trung bình</span>';
   return '<span class="badge badge-low">Ưu tiên thấp</span>';
 }
 
 // Đóng mọi báo cáo đang mở của một nội dung, ghi lại kết quả
-function closeReports(itemId, result) {
+function dongBaoCao(itemId, result) {
   for (let i = 0; i < db.reports.length; i++) {
     if (db.reports[i].targetId === itemId && db.reports[i].status === "open") {
       db.reports[i].status = "done";
@@ -94,23 +94,23 @@ function closeReports(itemId, result) {
 }
 
 // Phần chi tiết nội dung (dùng cho cả hàng chờ và báo cáo)
-function contentDetailHtml(entry) {
+function taoChiTietNoiDung(entry) {
   const item = entry.item;
-  let html = "<h3>" + escapeHtml(entry.title) + "</h3>";
-  html += '<p class="muted">' + typeText(entry.type) + " · Tác giả: <b>" + escapeHtml(getUserName(item.authorId))
-    + "</b> · " + formatDate(item.createdAt) + " · Chủ đề: " + escapeHtml(entry.topic) + "</p>";
-  html += '<p class="post-content">' + escapeHtml(entry.text) + "</p>";
+  let html = "<h3>" + xuLyKyTuDacBiet(entry.title) + "</h3>";
+  html += '<p class="muted">' + tenLoai(entry.type) + " · Tác giả: <b>" + xuLyKyTuDacBiet(layTenNguoiDung(item.authorId))
+    + "</b> · " + dinhDangNgay(item.createdAt) + " · Chủ đề: " + xuLyKyTuDacBiet(entry.topic) + "</p>";
+  html += '<p class="post-content">' + xuLyKyTuDacBiet(entry.text) + "</p>";
   if (entry.type === "post") {
-    html += mediaHtml(item.media);
+    html += taoAnhVideo(item.media);
   } else {
-    html += '<p>Link: <a href="' + escapeHtml(item.link) + '" target="_blank">' + escapeHtml(item.link) + "</a></p>";
+    html += '<p>Link: <a href="' + xuLyKyTuDacBiet(item.link) + '" target="_blank">' + xuLyKyTuDacBiet(item.link) + "</a></p>";
   }
   return html;
 }
 
 // ---------- TAB 1: HÀNG CHỜ DUYỆT ----------
-function renderQueue() {
-  const all = getAllContent();
+function renderHangCho() {
+  const all = layTatCaNoiDung();
   const pending = [];
   for (let i = 0; i < all.length; i++) {
     if (all[i].item.status === "pending") {
@@ -120,7 +120,7 @@ function renderQueue() {
 
   // Ưu tiên cao xếp trước; cùng mức thì nội dung gửi lâu hơn xếp trước
   pending.sort(function (a, b) {
-    const diff = getPriority(b.item) - getPriority(a.item);
+    const diff = tinhMucUuTien(b.item) - tinhMucUuTien(a.item);
     if (diff !== 0) {
       return diff;
     }
@@ -134,13 +134,13 @@ function renderQueue() {
     const entry = pending[i];
     const item = entry.item;
     html += '<article class="card">';
-    html += '<div class="badges">' + priorityBadge(getPriority(item)) + scopeBadge(item.scope)
-      + '<span class="badge">' + countOpenReports(item.id) + " báo cáo</span></div>";
-    html += contentDetailHtml(entry);
+    html += '<div class="badges">' + nhanUuTien(tinhMucUuTien(item)) + nhanPhamVi(item.scope)
+      + '<span class="badge">' + demBaoCaoChuaXuLy(item.id) + " báo cáo</span></div>";
+    html += taoChiTietNoiDung(entry);
     html += '<div class="actions">';
-    html += '<button class="btn btn-small" onclick="approve(\'' + entry.type + '\', \'' + item.id + '\')">✔ Duyệt</button>';
-    html += '<button class="btn btn-small btn-outline" onclick="requestEdit(\'' + entry.type + '\', \'' + item.id + '\')">✏️ Yêu cầu chỉnh sửa</button>';
-    html += '<button class="btn btn-small btn-danger" onclick="rejectContent(\'' + entry.type + '\', \'' + item.id + '\')">✖ Loại bỏ</button>';
+    html += '<button class="btn btn-small" onclick="duyetNoiDung(\'' + entry.type + '\', \'' + item.id + '\')">✔ Duyệt</button>';
+    html += '<button class="btn btn-small btn-outline" onclick="yeuCauSua(\'' + entry.type + '\', \'' + item.id + '\')">✏️ Yêu cầu chỉnh sửa</button>';
+    html += '<button class="btn btn-small btn-danger" onclick="loaiBoNoiDung(\'' + entry.type + '\', \'' + item.id + '\')">✖ Loại bỏ</button>';
     html += "</div></article>";
   }
   document.getElementById("queue-list").innerHTML = html === "" ? '<p class="empty">Không có nội dung nào chờ duyệt. 🎉</p>' : html;
@@ -149,51 +149,64 @@ function renderQueue() {
   let tableHtml = "";
   for (let i = 0; i < all.length; i++) {
     if (all[i].item.status === "needs-edit") {
-      tableHtml += "<tr><td>" + typeText(all[i].type) + "</td><td>" + escapeHtml(all[i].title) + "</td><td>"
-        + escapeHtml(getUserName(all[i].item.authorId)) + "</td><td>" + escapeHtml(all[i].item.modNote) + "</td></tr>";
+      tableHtml += "<tr><td>" + tenLoai(all[i].type) + "</td><td>" + xuLyKyTuDacBiet(all[i].title) + "</td><td>"
+        + xuLyKyTuDacBiet(layTenNguoiDung(all[i].item.authorId)) + "</td><td>" + xuLyKyTuDacBiet(all[i].item.modNote) + "</td></tr>";
     }
   }
   document.getElementById("needs-edit-table").innerHTML = tableHtml === "" ? '<tr><td colspan="4">Không có.</td></tr>' : tableHtml;
 }
 
-function approve(type, id) {
-  const item = findItem(type, id);
-  item.status = "approved";
-  item.modNote = "";
-  saveData();
-  renderPage();
-  showToast("Đã duyệt nội dung.", "success");
+// Tên ngắn của nội dung để ghi vào thông báo
+function tenNoiDung(type, item) {
+  if (type === "post") {
+    return "Bài viết \"" + item.title + "\"";
+  }
+  return "Tài liệu \"" + item.name + "\"";
 }
 
-function requestEdit(type, id) {
+function duyetNoiDung(type, id) {
+  const item = timNoiDung(type, id);
+  item.status = "approved";
+  item.modNote = "";
+  themThongBao(item.authorId, tenNoiDung(type, item) + " của bạn đã được duyệt.", "profile.html");
+  luuDuLieu();
+  renderTrang();
+  hienThongBao("Đã duyệt nội dung.", "success");
+}
+
+function yeuCauSua(type, id) {
   const note = prompt("Ghi chú cho tác giả: cần sửa những gì?");
   if (note === null) {
     return;
   }
   if (note.trim().length < 5) {
-    showToast("Ghi chú cần ít nhất 5 ký tự.", "error");
+    hienThongBao("Ghi chú cần ít nhất 5 ký tự.", "error");
     return;
   }
-  const item = findItem(type, id);
+  const item = timNoiDung(type, id);
   item.status = "needs-edit";
   item.modNote = note.trim();
-  closeReports(id, "Yêu cầu tác giả chỉnh sửa");
-  saveData();
-  renderPage();
-  showToast("Đã gửi yêu cầu chỉnh sửa cho tác giả.", "success");
+  dongBaoCao(id, "Yêu cầu tác giả chỉnh sửa");
+  themThongBao(item.authorId, tenNoiDung(type, item) + " cần chỉnh sửa: " + item.modNote, "profile.html");
+  luuDuLieu();
+  renderTrang();
+  hienThongBao("Đã gửi yêu cầu chỉnh sửa cho tác giả.", "success");
 }
 
-function rejectContent(type, id) {
+function loaiBoNoiDung(type, id) {
   if (!confirm("Loại bỏ nội dung này khỏi StudyHub?")) {
     return;
   }
-  removeContent(type, id); // hàm trong cards.js, tự đóng báo cáo liên quan
-  renderPage();
-  showToast("Đã loại bỏ nội dung.", "success");
+  // Gửi thông báo trước khi xóa (xóa rồi thì không còn tên bài để ghi)
+  const item = timNoiDung(type, id);
+  themThongBao(item.authorId, tenNoiDung(type, item) + " của bạn đã bị người kiểm duyệt gỡ bỏ.", "profile.html");
+  goNoiDung(type, id); // hàm trong cards.js, tự đóng báo cáo liên quan và lưu dữ liệu
+  renderTrang();
+  hienThongBao("Đã loại bỏ nội dung.", "success");
 }
 
 // ---------- TAB 2: BÁO CÁO ----------
-function renderReports() {
+function renderBaoCao() {
   let html = "";
   let openCount = 0;
 
@@ -202,12 +215,12 @@ function renderReports() {
     if (report.status !== "open") {
       continue;
     }
-    const item = findItem(report.type, report.targetId);
+    const item = timNoiDung(report.type, report.targetId);
     if (item === null) {
       // Nội dung đã bị xóa trước đó -> tự đóng báo cáo
       report.status = "done";
       report.result = "Nội dung không còn tồn tại";
-      saveData();
+      luuDuLieu();
       continue;
     }
     openCount++;
@@ -221,15 +234,15 @@ function renderReports() {
     };
 
     html += '<article class="card report-card">';
-    html += '<p class="mod-note"><b>Lý do báo cáo:</b> ' + escapeHtml(report.reason) + "<br>"
-      + "Người báo cáo: " + escapeHtml(getUserName(report.reporterId)) + " · " + formatDate(report.createdAt) + "</p>";
-    html += '<div class="badges">' + scopeBadge(item.scope) + statusBadge(item.status)
-      + '<span class="badge">' + countOpenReports(item.id) + " báo cáo</span></div>";
-    html += contentDetailHtml(entry);
+    html += '<p class="mod-note"><b>Lý do báo cáo:</b> ' + xuLyKyTuDacBiet(report.reason) + "<br>"
+      + "Người báo cáo: " + xuLyKyTuDacBiet(layTenNguoiDung(report.reporterId)) + " · " + dinhDangNgay(report.createdAt) + "</p>";
+    html += '<div class="badges">' + nhanPhamVi(item.scope) + nhanTrangThai(item.status)
+      + '<span class="badge">' + demBaoCaoChuaXuLy(item.id) + " báo cáo</span></div>";
+    html += taoChiTietNoiDung(entry);
     html += '<div class="actions">';
-    html += '<button class="btn btn-small btn-danger" onclick="rejectContent(\'' + report.type + '\', \'' + item.id + '\')">Gỡ nội dung</button>';
-    html += '<button class="btn btn-small btn-outline" onclick="requestEdit(\'' + report.type + '\', \'' + item.id + '\')">Yêu cầu chỉnh sửa</button>';
-    html += '<button class="btn btn-small btn-outline" onclick="ignoreReport(\'' + report.id + '\')">Bỏ qua (không vi phạm)</button>';
+    html += '<button class="btn btn-small btn-danger" onclick="loaiBoNoiDung(\'' + report.type + '\', \'' + item.id + '\')">Gỡ nội dung</button>';
+    html += '<button class="btn btn-small btn-outline" onclick="yeuCauSua(\'' + report.type + '\', \'' + item.id + '\')">Yêu cầu chỉnh sửa</button>';
+    html += '<button class="btn btn-small btn-outline" onclick="boQuaBaoCao(\'' + report.id + '\')">Bỏ qua (không vi phạm)</button>';
     html += "</div></article>";
   }
 
@@ -241,28 +254,28 @@ function renderReports() {
   for (let i = db.reports.length - 1; i >= 0; i--) {
     const report = db.reports[i];
     if (report.status === "done") {
-      historyHtml += "<tr><td>" + formatDate(report.createdAt) + "</td><td>" + escapeHtml(getUserName(report.reporterId))
-        + "</td><td>" + escapeHtml(report.reason) + "</td><td>" + escapeHtml(report.result) + "</td></tr>";
+      historyHtml += "<tr><td>" + dinhDangNgay(report.createdAt) + "</td><td>" + xuLyKyTuDacBiet(layTenNguoiDung(report.reporterId))
+        + "</td><td>" + xuLyKyTuDacBiet(report.reason) + "</td><td>" + xuLyKyTuDacBiet(report.result) + "</td></tr>";
     }
   }
   document.getElementById("report-history").innerHTML = historyHtml === "" ? '<tr><td colspan="4">Chưa có.</td></tr>' : historyHtml;
 }
 
-function ignoreReport(reportId) {
+function boQuaBaoCao(reportId) {
   for (let i = 0; i < db.reports.length; i++) {
     if (db.reports[i].id === reportId) {
       db.reports[i].status = "done";
       db.reports[i].result = "Bỏ qua - nội dung không vi phạm";
     }
   }
-  saveData();
-  renderPage();
-  showToast("Đã bỏ qua báo cáo.", "success");
+  luuDuLieu();
+  renderTrang();
+  hienThongBao("Đã bỏ qua báo cáo.", "success");
 }
 
 // ---------- TAB 3: THỐNG KÊ ----------
-function renderStats() {
-  const all = getAllContent();
+function renderThongKe() {
+  const all = layTatCaNoiDung();
 
   // Các con số tổng quan
   let postCount = 0;
@@ -307,7 +320,7 @@ function renderStats() {
     found.count++;
     found.likes += all[i].item.likes.length;
     if (all[i].type === "post") {
-      found.comments += getComments(all[i].item.id).length;
+      found.comments += layBinhLuan(all[i].item.id).length;
     }
   }
   // Sắp xếp: nhiều nội dung hơn đứng trước, bằng nhau thì xét tổng bình luận + thích
@@ -319,7 +332,7 @@ function renderStats() {
   });
   let topicHtml = "";
   for (let i = 0; i < topics.length && i < 8; i++) {
-    topicHtml += "<tr><td>" + (i + 1) + "</td><td>" + escapeHtml(topics[i].name) + "</td><td>" + topics[i].count
+    topicHtml += "<tr><td>" + (i + 1) + "</td><td>" + xuLyKyTuDacBiet(topics[i].name) + "</td><td>" + topics[i].count
       + "</td><td>" + topics[i].comments + "</td><td>" + topics[i].likes + "</td></tr>";
   }
   document.getElementById("topic-table").innerHTML = topicHtml;
@@ -337,8 +350,8 @@ function renderStats() {
   let helpfulHtml = "";
   for (let i = 0; i < approved.length && i < 5; i++) {
     const score = approved[i].item.likes.length - approved[i].item.dislikes.length;
-    helpfulHtml += "<tr><td>" + (i + 1) + "</td><td>" + escapeHtml(approved[i].title) + "</td><td>"
-      + typeText(approved[i].type) + "</td><td>" + score + "</td></tr>";
+    helpfulHtml += "<tr><td>" + (i + 1) + "</td><td>" + xuLyKyTuDacBiet(approved[i].title) + "</td><td>"
+      + tenLoai(approved[i].type) + "</td><td>" + score + "</td></tr>";
   }
   document.getElementById("helpful-table").innerHTML = helpfulHtml;
 
@@ -350,24 +363,24 @@ function renderStats() {
     }
   }
   posts.sort(function (a, b) {
-    return getComments(b.item.id).length - getComments(a.item.id).length;
+    return layBinhLuan(b.item.id).length - layBinhLuan(a.item.id).length;
   });
   let discussedHtml = "";
   for (let i = 0; i < posts.length && i < 5; i++) {
-    discussedHtml += "<tr><td>" + (i + 1) + "</td><td>" + escapeHtml(posts[i].title) + "</td><td>"
-      + getComments(posts[i].item.id).length + "</td></tr>";
+    discussedHtml += "<tr><td>" + (i + 1) + "</td><td>" + xuLyKyTuDacBiet(posts[i].title) + "</td><td>"
+      + layBinhLuan(posts[i].item.id).length + "</td></tr>";
   }
   document.getElementById("discussed-table").innerHTML = discussedHtml;
 }
 
 // ---------- VẼ LẠI TRANG ----------
-function renderPage() {
-  if (me === null || !isMod(me)) {
+function renderTrang() {
+  if (me === null || !laKiemDuyetVien(me)) {
     return;
   }
-  renderQueue();
-  renderReports();
-  renderStats();
+  renderHangCho();
+  renderBaoCao();
+  renderThongKe();
 }
 
-renderPage();
+renderTrang();

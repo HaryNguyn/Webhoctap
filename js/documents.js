@@ -9,8 +9,8 @@
 let editingDocId = "";
 
 // ---------- VẼ LẠI TRANG ----------
-function renderPage() {
-  const user = getCurrentUser();
+function renderTrang() {
+  const user = layNguoiDangNhap();
 
   document.getElementById("guest-box").style.display = user === null ? "block" : "none";
   document.getElementById("composer").style.display = user === null ? "none" : "block";
@@ -20,16 +20,16 @@ function renderPage() {
     loginOptions[i].disabled = user === null;
   }
 
-  renderSubjectFilter();
-  renderDocList();
+  renderBoLocMonHoc();
+  renderDanhSachTaiLieu();
 }
 
 // Lấy các tài liệu mà người dùng hiện tại được phép xem
-function getVisibleDocs() {
-  const user = getCurrentUser();
+function layTaiLieuDuocXem() {
+  const user = layNguoiDangNhap();
   const result = [];
   for (let i = 0; i < db.documents.length; i++) {
-    if (canView(user, db.documents[i])) {
+    if (duocXem(user, db.documents[i])) {
       result.push(db.documents[i]);
     }
   }
@@ -37,10 +37,10 @@ function getVisibleDocs() {
 }
 
 // Tạo danh sách môn học cho ô lọc
-function renderSubjectFilter() {
+function renderBoLocMonHoc() {
   const select = document.getElementById("subject-filter");
   const oldValue = select.value;
-  const docs = getVisibleDocs();
+  const docs = layTaiLieuDuocXem();
 
   const subjects = [];
   for (let i = 0; i < docs.length; i++) {
@@ -52,21 +52,21 @@ function renderSubjectFilter() {
 
   let html = '<option value="">Tất cả môn học</option>';
   for (let i = 0; i < subjects.length; i++) {
-    html += '<option value="' + escapeHtml(subjects[i]) + '">' + escapeHtml(subjects[i]) + "</option>";
+    html += '<option value="' + xuLyKyTuDacBiet(subjects[i]) + '">' + xuLyKyTuDacBiet(subjects[i]) + "</option>";
   }
   select.innerHTML = html;
   select.value = oldValue;
 }
 
 // Vẽ danh sách tài liệu sau khi tìm kiếm, lọc, sắp xếp
-function renderDocList() {
-  const user = getCurrentUser();
+function renderDanhSachTaiLieu() {
+  const user = layNguoiDangNhap();
   const keyword = document.getElementById("search-input").value.trim().toLowerCase();
   const subject = document.getElementById("subject-filter").value;
   const type = document.getElementById("type-filter").value;
   const sort = document.getElementById("sort-select").value;
 
-  const allDocs = getVisibleDocs();
+  const allDocs = layTaiLieuDuocXem();
   const docs = [];
 
   for (let i = 0; i < allDocs.length; i++) {
@@ -85,7 +85,7 @@ function renderDocList() {
     if (type === "mine" && (user === null || doc.authorId !== user.id)) {
       continue;
     }
-    if (type === "friends" && !isFriend(user, doc.authorId)) {
+    if (type === "friends" && !laBanBe(user, doc.authorId)) {
       continue;
     }
     if (type === "saved" && (user === null || !user.savedDocs.includes(doc.id))) {
@@ -115,14 +115,14 @@ function renderDocList() {
   }
   let html = "";
   for (let i = 0; i < docs.length; i++) {
-    html += documentCardHtml(docs[i]);
+    html += taoTheTaiLieu(docs[i]);
   }
   list.innerHTML = html;
 }
 
 // ---------- CHIA SẺ / SỬA TÀI LIỆU ----------
 
-function getCheckedScope() {
+function layPhamViDaChon() {
   const radios = document.getElementsByName("doc-scope");
   for (let i = 0; i < radios.length; i++) {
     if (radios[i].checked) {
@@ -132,16 +132,16 @@ function getCheckedScope() {
   return "public";
 }
 
-function setCheckedScope(scope) {
+function chonPhamVi(scope) {
   const radios = document.getElementsByName("doc-scope");
   for (let i = 0; i < radios.length; i++) {
     radios[i].checked = radios[i].value === scope;
   }
 }
 
-function submitDocument(event) {
+function guiTaiLieu(event) {
   event.preventDefault();
-  const user = getCurrentUser();
+  const user = layNguoiDangNhap();
   if (user === null) {
     return;
   }
@@ -150,33 +150,33 @@ function submitDocument(event) {
   const subject = document.getElementById("doc-subject").value.trim();
   const link = document.getElementById("doc-link").value.trim();
   const description = document.getElementById("doc-description").value.trim();
-  const scope = getCheckedScope();
+  const scope = layPhamViDaChon();
 
   if (name.length < 3) {
-    showToast("Tên tài liệu cần ít nhất 3 ký tự.", "error");
+    hienThongBao("Tên tài liệu cần ít nhất 3 ký tự.", "error");
     return;
   }
   if (subject === "") {
-    showToast("Vui lòng nhập môn học.", "error");
+    hienThongBao("Vui lòng nhập môn học.", "error");
     return;
   }
-  if (!isValidLink(link)) {
-    showToast("Link tài liệu phải bắt đầu bằng http:// hoặc https://", "error");
+  if (!laLinkHopLe(link)) {
+    hienThongBao("Link tài liệu phải bắt đầu bằng http:// hoặc https://", "error");
     return;
   }
   if (description.length < 10) {
-    showToast("Mô tả cần ít nhất 10 ký tự.", "error");
+    hienThongBao("Mô tả cần ít nhất 10 ký tự.", "error");
     return;
   }
 
   let status = "pending";
-  if (isMod(user) || scope === "onlyme") {
+  if (laKiemDuyetVien(user) || scope === "onlyme") {
     status = "approved";
   }
 
   if (editingDocId === "") {
     db.documents.push({
-      id: createId("d"),
+      id: taoId("d"),
       authorId: user.id,
       name: name,
       link: link,
@@ -189,12 +189,12 @@ function submitDocument(event) {
       dislikes: [],
       createdAt: new Date().toISOString()
     });
-    saveData();
+    luuDuLieu();
     document.getElementById("doc-form").reset();
-    renderPage();
-    showToast(status === "pending" ? "Đã gửi tài liệu, vui lòng chờ kiểm duyệt." : "Đã chia sẻ tài liệu.", "success");
+    renderTrang();
+    hienThongBao(status === "pending" ? "Đã gửi tài liệu, vui lòng chờ kiểm duyệt." : "Đã chia sẻ tài liệu.", "success");
   } else {
-    const doc = findDocument(editingDocId);
+    const doc = timTaiLieu(editingDocId);
     doc.name = name;
     doc.link = link;
     doc.subject = subject;
@@ -203,18 +203,18 @@ function submitDocument(event) {
     doc.status = status;
     doc.modNote = "";
     doc.updatedAt = new Date().toISOString();
-    saveData();
-    setFlashMessage(status === "pending" ? "Đã lưu, tài liệu đang chờ duyệt lại." : "Đã lưu thay đổi.");
+    luuDuLieu();
+    luuThongBaoChuyenTrang(status === "pending" ? "Đã lưu, tài liệu đang chờ duyệt lại." : "Đã lưu thay đổi.");
     location.href = "documents.html";
   }
 }
 
 // Mở form ở chế độ sửa (documents.html?edit=d1)
-function startEdit(docId) {
-  const user = getCurrentUser();
-  const doc = findDocument(docId);
+function batDauSua(docId) {
+  const user = layNguoiDangNhap();
+  const doc = timTaiLieu(docId);
   if (doc === null || user === null || doc.authorId !== user.id) {
-    showToast("Bạn chỉ có thể sửa tài liệu của mình.", "error");
+    hienThongBao("Bạn chỉ có thể sửa tài liệu của mình.", "error");
     return;
   }
 
@@ -227,7 +227,7 @@ function startEdit(docId) {
   document.getElementById("doc-subject").value = doc.subject;
   document.getElementById("doc-link").value = doc.link;
   document.getElementById("doc-description").value = doc.description;
-  setCheckedScope(doc.scope);
+  chonPhamVi(doc.scope);
 
   if (doc.modNote !== "") {
     const note = document.getElementById("edit-note");
@@ -237,15 +237,15 @@ function startEdit(docId) {
   document.getElementById("composer").scrollIntoView();
 }
 
-function cancelEdit() {
+function huySua() {
   location.href = "documents.html";
 }
 
 // ---------- CHẠY KHI MỞ TRANG ----------
-document.getElementById("doc-form").addEventListener("submit", submitDocument);
-renderPage();
+document.getElementById("doc-form").addEventListener("submit", guiTaiLieu);
+renderTrang();
 
 const params = new URLSearchParams(location.search);
 if (params.get("edit") !== null) {
-  startEdit(params.get("edit"));
+  batDauSua(params.get("edit"));
 }

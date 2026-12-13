@@ -31,7 +31,7 @@ StudyHub/
 ├── assets/           Hình ảnh (logo)
 └── js/
     ├── data.js        Dữ liệu mẫu + đọc/ghi localStorage
-    ├── common.js      Hàm dùng chung: quyền xem, escapeHtml, menu, thông báo
+    ├── common.js      Hàm dùng chung: quyền xem, xuLyKyTuDacBiet, menu, thông báo
     ├── cards.js       Thẻ bài viết/tài liệu + Thích, Lưu, Bình luận, Báo cáo, Xóa
     ├── discussion.js  Riêng cho index.html
     ├── documents.js   Riêng cho documents.html
@@ -49,25 +49,26 @@ Mỗi trang HTML nạp các file JS theo thứ tự **data.js → common.js → 
 
 | Yêu cầu | Ở đâu | Hàm chính |
 |---|---|---|
-| Đăng ký, đăng nhập, đăng xuất | `auth.js`, `common.js` | `register()`, `login()`, `logout()` |
-| Đăng bài, sửa bài, chọn phạm vi Công khai / Bạn bè / Chỉ mình tôi | `discussion.js` | `submitPost()`, `startEdit()` |
-| Thích / Không thích | `cards.js` | `toggleReaction()` |
-| Bình luận, đính kèm link ảnh/video, trả lời bình luận | `cards.js` | `submitComment()`, `showReplyForm()`, `mediaHtml()` |
-| Chia sẻ, sửa, tìm kiếm, lọc, sắp xếp, lưu, mở tài liệu | `documents.js`, `cards.js` | `submitDocument()`, `renderDocList()`, `toggleSave()` |
-| Tìm kiếm, lọc nội dung quan tâm / hữu ích | `discussion.js` | `renderPostList()` |
-| Báo cáo nội dung không phù hợp | `cards.js` | `reportContent()` |
-| Kết bạn, chấp nhận, từ chối, thu hồi, hủy kết bạn | `friends.js` | `sendRequest()`, `acceptRequest()`, ... |
-| Thảo luận, chia sẻ với bạn bè | phạm vi "Bạn bè" + bộ lọc "Bài của bạn bè" | `canView()`, `isFriend()` |
-| Xem, sửa thông tin cá nhân, đổi mật khẩu, thống kê | `profile.js` | `renderStats()`, `saveInfo()`, `changePassword()` |
+| Đăng ký, đăng nhập, đăng xuất | `auth.js`, `common.js` | `dangKy()`, `dangNhap()`, `dangXuat()` |
+| Đăng bài, sửa bài, chọn phạm vi Công khai / Bạn bè / Chỉ mình tôi | `discussion.js` | `guiBaiViet()`, `batDauSua()` |
+| Thích / Không thích | `cards.js` | `bayToCamXuc()` |
+| Bình luận, đính kèm link ảnh/video, trả lời bình luận | `cards.js` | `guiBinhLuan()`, `hienOTraLoi()`, `taoAnhVideo()` |
+| Chia sẻ, sửa, tìm kiếm, lọc, sắp xếp, lưu, mở tài liệu | `documents.js`, `cards.js` | `guiTaiLieu()`, `renderDanhSachTaiLieu()`, `luuNoiDung()` |
+| Tìm kiếm, lọc nội dung quan tâm / hữu ích | `discussion.js` | `renderDanhSachBaiViet()` |
+| Báo cáo nội dung không phù hợp | `cards.js` | `baoCaoNoiDung()` |
+| Kết bạn, chấp nhận, từ chối, thu hồi, hủy kết bạn | `friends.js` | `guiLoiMoi()`, `chapNhanLoiMoi()`, ... |
+| Thảo luận, chia sẻ với bạn bè | phạm vi "Bạn bè" + bộ lọc "Bài của bạn bè" | `duocXem()`, `laBanBe()` |
+| Xem, sửa thông tin cá nhân, đổi mật khẩu, thống kê | `profile.js` | `renderThongKe()`, `luuThongTin()`, `doiMatKhau()` |
+| Thông báo (🔔) khi có bình luận, lời mời kết bạn, bài được duyệt / bị yêu cầu sửa / bị gỡ | `data.js`, `common.js` | `themThongBao()`, `moThongBao()` |
 
 ### Tác nhân 2: Người kiểm duyệt (có thêm trang `moderation.html`)
 
 | Yêu cầu | Hàm chính |
 |---|---|
-| Xem chi tiết rồi Duyệt / Yêu cầu chỉnh sửa / Loại bỏ | `approve()`, `requestEdit()`, `rejectContent()` |
-| Xử lý báo cáo: gỡ nội dung, yêu cầu sửa, bỏ qua | `renderReports()`, `ignoreReport()` |
-| Hàng chờ có mức ưu tiên Cao / Trung bình / Thấp | `getPriority()` |
-| Thống kê: chủ đề được quan tâm, nội dung hữu ích, bài sôi nổi | `renderStats()` |
+| Xem chi tiết rồi Duyệt / Yêu cầu chỉnh sửa / Loại bỏ | `duyetNoiDung()`, `yeuCauSua()`, `loaiBoNoiDung()` |
+| Xử lý báo cáo: gỡ nội dung, yêu cầu sửa, bỏ qua | `renderBaoCao()`, `boQuaBaoCao()` |
+| Hàng chờ có mức ưu tiên Cao / Trung bình / Thấp | `tinhMucUuTien()` |
+| Thống kê: chủ đề được quan tâm, nội dung hữu ích, bài sôi nổi | `renderThongKe()` |
 
 ### Tác nhân 3: Khách (không đăng nhập)
 
@@ -78,11 +79,11 @@ Chỉ xem được bài viết và tài liệu **Công khai đã duyệt**. Bấ
 **Lưu dữ liệu bằng localStorage.** `localStorage` chỉ lưu được chuỗi. Vì vậy:
 - Khi lưu: `JSON.stringify(db)` đổi object thành chuỗi.
 - Khi đọc: `JSON.parse(chuoi)` đổi chuỗi lại thành object.
-- Biến `db` trong `data.js` chứa toàn bộ dữ liệu. Mỗi lần thay đổi dữ liệu phải gọi `saveData()`.
+- Biến `db` trong `data.js` chứa toàn bộ dữ liệu. Mỗi lần thay đổi dữ liệu phải gọi `luuDuLieu()`.
 
-**Ghi nhớ người đang đăng nhập.** Id của người đó được lưu trong `localStorage` với key `studyhub_current_user`. Hàm `getCurrentUser()` đọc id này ra rồi tìm người dùng tương ứng.
+**Ghi nhớ người đang đăng nhập.** Id của người đó được lưu trong `localStorage` với key `studyhub_current_user`. Hàm `layNguoiDangNhap()` đọc id này ra rồi tìm người dùng tương ứng.
 
-**Quy tắc ai được xem gì** (hàm `canView()` trong `common.js`):
+**Quy tắc ai được xem gì** (hàm `duocXem()` trong `common.js`):
 1. Tác giả luôn xem được bài của mình.
 2. "Chỉ mình tôi": không ai khác xem được, kể cả mod.
 3. Mod xem được mọi bài còn lại, kể cả bài chờ duyệt.
@@ -98,15 +99,15 @@ Chỉ xem được bài viết và tài liệu **Công khai đã duyệt**. Bấ
 
 Bài "Chỉ mình tôi" và bài của mod được duyệt luôn.
 
-**Vẽ giao diện bằng JavaScript.** Mỗi trang có hàm `renderPage()`. Hàm này đọc dữ liệu, ghép thành chuỗi HTML rồi gán vào `innerHTML`. Sau mỗi thao tác (thích, lưu, bình luận, ...) chỉ cần gọi lại `renderPage()`.
+**Vẽ giao diện bằng JavaScript.** Mỗi trang có hàm `renderTrang()`. Hàm này đọc dữ liệu, ghép thành chuỗi HTML rồi gán vào `innerHTML`. Sau mỗi thao tác (thích, lưu, bình luận, ...) chỉ cần gọi lại `renderTrang()`.
 
-**Chống XSS bằng `escapeHtml()`.** Mọi chữ do người dùng nhập đều đi qua `escapeHtml()` trước khi đưa vào `innerHTML`. Hàm này đổi `<` thành `&lt;` và các ký tự đặc biệt khác. Nhờ vậy nếu ai đó gõ `<script>` thì trang chỉ hiện ra chữ chứ không chạy code.
+**Chống XSS bằng `xuLyKyTuDacBiet()`.** Mọi chữ do người dùng nhập đều đi qua `xuLyKyTuDacBiet()` trước khi đưa vào `innerHTML`. Hàm này đổi `<` thành `&lt;` và các ký tự đặc biệt khác. Nhờ vậy nếu ai đó gõ `<script>` thì trang chỉ hiện ra chữ chứ không chạy code.
 
 **Sự kiện.**
 - Form dùng `addEventListener("submit", ...)` và gọi `event.preventDefault()` để trang không bị tải lại.
 - Nút trong thẻ do JS tạo ra dùng `onclick="tenHam('id')"`.
 
-**Thông báo khi chuyển trang.** Chuyển trang thì biến JS bị mất, nên thông báo được cất tạm vào `sessionStorage` (`setFlashMessage()`). Trang sau đọc ra và hiện (`showFlashMessage()`).
+**Thông báo khi chuyển trang.** Chuyển trang thì biến JS bị mất, nên thông báo được cất tạm vào `sessionStorage` (`luuThongBaoChuyenTrang()`). Trang sau đọc ra và hiện (`hienThongBaoChuyenTrang()`).
 
 **Sửa bài.** Bấm "Sửa" sẽ mở `index.html?edit=p1`. File JS đọc tham số `edit` bằng `URLSearchParams` rồi điền dữ liệu bài vào form.
 

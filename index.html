@@ -20,7 +20,7 @@
       </a>
 
       <!-- Nút ☰ chỉ hiện trên điện thoại -->
-      <button class="menu-button" onclick="toggleMenu()" aria-label="Mở menu">☰</button>
+      <button class="menu-button" onclick="moMenu()" aria-label="Mở menu">☰</button>
 
       <nav id="main-nav" class="nav">
         <ul>
@@ -109,7 +109,7 @@
           </fieldset>
 
           <div class="form-buttons">
-            <button id="cancel-edit" class="btn btn-outline" type="button" onclick="cancelEdit()" style="display: none;">Hủy sửa</button>
+            <button id="cancel-edit" class="btn btn-outline" type="button" onclick="huySua()" style="display: none;">Hủy sửa</button>
             <button id="submit-post" class="btn" type="submit">Đăng bài</button>
           </div>
         </form>
@@ -117,13 +117,13 @@
 
       <!-- Thanh tìm kiếm và bộ lọc -->
       <form class="filter-bar" onsubmit="event.preventDefault()">
-        <input id="search-input" type="search" placeholder="🔍 Tìm theo tiêu đề, nội dung, chủ đề..." oninput="renderPage()">
+        <input id="search-input" type="search" placeholder="🔍 Tìm theo tiêu đề, nội dung, chủ đề..." oninput="renderTrang()">
 
-        <select id="topic-filter" onchange="renderPage()">
+        <select id="topic-filter" onchange="renderTrang()">
           <option value="">Tất cả chủ đề</option>
         </select>
 
-        <select id="type-filter" onchange="renderPage()">
+        <select id="type-filter" onchange="renderTrang()">
           <option value="all">Tất cả bài viết</option>
           <option value="helpful">Hữu ích (nhiều lượt thích)</option>
           <option value="interested">Được quan tâm (có bình luận)</option>
@@ -132,7 +132,7 @@
           <option value="saved" class="need-login">Bài đã lưu</option>
         </select>
 
-        <select id="sort-select" onchange="renderPage()">
+        <select id="sort-select" onchange="renderTrang()">
           <option value="newest">Mới nhất</option>
           <option value="oldest">Cũ nhất</option>
           <option value="likes">Nhiều lượt thích</option>

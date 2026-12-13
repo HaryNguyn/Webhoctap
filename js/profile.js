@@ -5,33 +5,33 @@
 // của tôi, sửa thông tin, đổi mật khẩu, xem nội dung đã lưu.
 // =============================================================
 
-const me = requireLogin();
+const me = batBuocDangNhap();
 
 // ---------- VẼ LẠI TRANG ----------
-function renderPage() {
+function renderTrang() {
   if (me === null) {
     return;
   }
-  renderInfo();
-  renderStats();
-  renderMyPosts();
-  renderMyDocs();
-  renderSaved();
+  renderThongTin();
+  renderThongKe();
+  renderBaiVietCuaToi();
+  renderTaiLieuCuaToi();
+  renderDaLuu();
 }
 
 // 1. Thông tin cá nhân
-function renderInfo() {
+function renderThongTin() {
   document.getElementById("profile-avatar").textContent = me.fullName.charAt(0).toUpperCase();
   document.getElementById("profile-name").textContent = me.fullName;
   document.getElementById("info-username").textContent = me.username;
   document.getElementById("info-email").textContent = me.email;
-  document.getElementById("info-role").textContent = isMod(me) ? "Người kiểm duyệt" : "Thành viên";
+  document.getElementById("info-role").textContent = laKiemDuyetVien(me) ? "Người kiểm duyệt" : "Thành viên";
   document.getElementById("info-joined").textContent = new Date(me.createdAt).toLocaleDateString("vi-VN");
   document.getElementById("info-bio").textContent = me.bio === "" ? "(Chưa có giới thiệu)" : me.bio;
 }
 
 // 2. Thống kê
-function renderStats() {
+function renderThongKe() {
   let postCount = 0;
   let docCount = 0;
   let likeCount = 0;
@@ -64,7 +64,7 @@ function renderStats() {
 }
 
 // 3. Bảng bài thảo luận của tôi
-function renderMyPosts() {
+function renderBaiVietCuaToi() {
   let html = "";
   for (let i = 0; i < db.posts.length; i++) {
     const post = db.posts[i];
@@ -72,18 +72,18 @@ function renderMyPosts() {
       continue;
     }
     html += "<tr>";
-    html += "<td>" + escapeHtml(post.title);
+    html += "<td>" + xuLyKyTuDacBiet(post.title);
     if (post.modNote !== "") {
-      html += '<br><small class="text-danger">Yêu cầu sửa: ' + escapeHtml(post.modNote) + "</small>";
+      html += '<br><small class="text-danger">Yêu cầu sửa: ' + xuLyKyTuDacBiet(post.modNote) + "</small>";
     }
     html += "</td>";
-    html += "<td>" + scopeBadge(post.scope) + "</td>";
-    html += "<td>" + statusBadge(post.status) + "</td>";
+    html += "<td>" + nhanPhamVi(post.scope) + "</td>";
+    html += "<td>" + nhanTrangThai(post.status) + "</td>";
     html += "<td>" + post.likes.length + "</td>";
-    html += "<td>" + getComments(post.id).length + "</td>";
+    html += "<td>" + layBinhLuan(post.id).length + "</td>";
     html += "<td>" + new Date(post.createdAt).toLocaleDateString("vi-VN") + "</td>";
     html += '<td><a href="index.html?edit=' + post.id + '">Sửa</a> · '
-      + '<button class="link-button text-danger" onclick="deleteContent(\'post\', \'' + post.id + '\')">Xóa</button></td>';
+      + '<button class="link-button text-danger" onclick="xoaNoiDung(\'post\', \'' + post.id + '\')">Xóa</button></td>';
     html += "</tr>";
   }
   if (html === "") {
@@ -93,7 +93,7 @@ function renderMyPosts() {
 }
 
 // 4. Bảng tài liệu của tôi
-function renderMyDocs() {
+function renderTaiLieuCuaToi() {
   let html = "";
   for (let i = 0; i < db.documents.length; i++) {
     const doc = db.documents[i];
@@ -101,18 +101,18 @@ function renderMyDocs() {
       continue;
     }
     html += "<tr>";
-    html += '<td><a href="' + escapeHtml(doc.link) + '" target="_blank">' + escapeHtml(doc.name) + "</a>";
+    html += '<td><a href="' + xuLyKyTuDacBiet(doc.link) + '" target="_blank">' + xuLyKyTuDacBiet(doc.name) + "</a>";
     if (doc.modNote !== "") {
-      html += '<br><small class="text-danger">Yêu cầu sửa: ' + escapeHtml(doc.modNote) + "</small>";
+      html += '<br><small class="text-danger">Yêu cầu sửa: ' + xuLyKyTuDacBiet(doc.modNote) + "</small>";
     }
     html += "</td>";
-    html += "<td>" + escapeHtml(doc.subject) + "</td>";
-    html += "<td>" + scopeBadge(doc.scope) + "</td>";
-    html += "<td>" + statusBadge(doc.status) + "</td>";
+    html += "<td>" + xuLyKyTuDacBiet(doc.subject) + "</td>";
+    html += "<td>" + nhanPhamVi(doc.scope) + "</td>";
+    html += "<td>" + nhanTrangThai(doc.status) + "</td>";
     html += "<td>" + doc.likes.length + "</td>";
     html += "<td>" + new Date(doc.createdAt).toLocaleDateString("vi-VN") + "</td>";
     html += '<td><a href="documents.html?edit=' + doc.id + '">Sửa</a> · '
-      + '<button class="link-button text-danger" onclick="deleteContent(\'document\', \'' + doc.id + '\')">Xóa</button></td>';
+      + '<button class="link-button text-danger" onclick="xoaNoiDung(\'document\', \'' + doc.id + '\')">Xóa</button></td>';
     html += "</tr>";
   }
   if (html === "") {
@@ -122,21 +122,21 @@ function renderMyDocs() {
 }
 
 // 6. Nội dung đã lưu (chỉ hiện những nội dung mình vẫn còn quyền xem)
-function renderSaved() {
+function renderDaLuu() {
   let postHtml = "";
   for (let i = 0; i < me.savedPosts.length; i++) {
-    const post = findPost(me.savedPosts[i]);
-    if (post !== null && canView(me, post)) {
-      postHtml += postCardHtml(post);
+    const post = timBaiViet(me.savedPosts[i]);
+    if (post !== null && duocXem(me, post)) {
+      postHtml += taoTheBaiViet(post);
     }
   }
   document.getElementById("saved-posts").innerHTML = postHtml === "" ? '<p class="empty">Chưa lưu bài viết nào.</p>' : postHtml;
 
   let docHtml = "";
   for (let i = 0; i < me.savedDocs.length; i++) {
-    const doc = findDocument(me.savedDocs[i]);
-    if (doc !== null && canView(me, doc)) {
-      docHtml += documentCardHtml(doc);
+    const doc = timTaiLieu(me.savedDocs[i]);
+    if (doc !== null && duocXem(me, doc)) {
+      docHtml += taoTheTaiLieu(doc);
     }
   }
   document.getElementById("saved-docs").innerHTML = docHtml === "" ? '<p class="empty">Chưa lưu tài liệu nào.</p>' : docHtml;
@@ -145,30 +145,30 @@ function renderSaved() {
 // ---------- SỬA THÔNG TIN ----------
 
 // Điền thông tin hiện tại vào form
-function fillInfoForm() {
+function dienFormThongTin() {
   document.getElementById("edit-fullname").value = me.fullName;
   document.getElementById("edit-email").value = me.email;
   document.getElementById("edit-bio").value = me.bio;
 }
 
-function saveInfo(event) {
+function luuThongTin(event) {
   event.preventDefault();
   const fullName = document.getElementById("edit-fullname").value.trim();
   const email = document.getElementById("edit-email").value.trim();
   const bio = document.getElementById("edit-bio").value.trim();
 
   if (fullName.length < 2) {
-    showToast("Họ tên cần ít nhất 2 ký tự.", "error");
+    hienThongBao("Họ tên cần ít nhất 2 ký tự.", "error");
     return;
   }
   if (!email.includes("@") || !email.includes(".")) {
-    showToast("Email không hợp lệ.", "error");
+    hienThongBao("Email không hợp lệ.", "error");
     return;
   }
   // Email không được trùng với người khác
   for (let i = 0; i < db.users.length; i++) {
     if (db.users[i].id !== me.id && db.users[i].email.toLowerCase() === email.toLowerCase()) {
-      showToast("Email này đã có người sử dụng.", "error");
+      hienThongBao("Email này đã có người sử dụng.", "error");
       return;
     }
   }
@@ -176,41 +176,41 @@ function saveInfo(event) {
   me.fullName = fullName;
   me.email = email;
   me.bio = bio;
-  saveData();
-  renderHeader(); // cập nhật tên trên thanh menu
-  renderPage();
-  showToast("Đã cập nhật thông tin cá nhân.", "success");
+  luuDuLieu();
+  renderThanhMenu(); // cập nhật tên trên thanh menu
+  renderTrang();
+  hienThongBao("Đã cập nhật thông tin cá nhân.", "success");
 }
 
-function changePassword(event) {
+function doiMatKhau(event) {
   event.preventDefault();
   const oldPassword = document.getElementById("old-password").value;
   const newPassword = document.getElementById("new-password").value;
   const confirmPassword = document.getElementById("confirm-password").value;
 
   if (oldPassword !== me.password) {
-    showToast("Mật khẩu hiện tại không đúng.", "error");
+    hienThongBao("Mật khẩu hiện tại không đúng.", "error");
     return;
   }
   if (newPassword.length < 6) {
-    showToast("Mật khẩu mới cần ít nhất 6 ký tự.", "error");
+    hienThongBao("Mật khẩu mới cần ít nhất 6 ký tự.", "error");
     return;
   }
   if (newPassword !== confirmPassword) {
-    showToast("Nhập lại mật khẩu không khớp.", "error");
+    hienThongBao("Nhập lại mật khẩu không khớp.", "error");
     return;
   }
 
   me.password = newPassword;
-  saveData();
+  luuDuLieu();
   document.getElementById("password-form").reset();
-  showToast("Đổi mật khẩu thành công.", "success");
+  hienThongBao("Đổi mật khẩu thành công.", "success");
 }
 
 // ---------- CHẠY KHI MỞ TRANG ----------
 if (me !== null) {
-  document.getElementById("info-form").addEventListener("submit", saveInfo);
-  document.getElementById("password-form").addEventListener("submit", changePassword);
-  fillInfoForm();
-  renderPage();
+  document.getElementById("info-form").addEventListener("submit", luuThongTin);
+  document.getElementById("password-form").addEventListener("submit", doiMatKhau);
+  dienFormThongTin();
+  renderTrang();
 }
