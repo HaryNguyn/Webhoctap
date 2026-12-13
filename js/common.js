@@ -199,15 +199,15 @@ function hienThongBao(message, type) {
 }
 
 // Khi chuyển sang trang khác, biến JS bị mất.
-// Vì vậy ta cất tạm thông báo vào sessionStorage, trang sau sẽ đọc ra và hiện.
+// Vì vậy ta cất tạm thông báo vào localStorage, trang sau đọc ra, hiện lên rồi xóa đi.
 function luuThongBaoChuyenTrang(message) {
-  sessionStorage.setItem("flash", message);
+  localStorage.setItem("studyhub_flash", message);
 }
 
 function hienThongBaoChuyenTrang() {
-  const message = sessionStorage.getItem("flash");
+  const message = localStorage.getItem("studyhub_flash");
   if (message !== null) {
-    sessionStorage.removeItem("flash");
+    localStorage.removeItem("studyhub_flash");
     hienThongBao(message, "success");
   }
 }

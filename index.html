@@ -116,7 +116,7 @@
       </section>
 
       <!-- Thanh tìm kiếm và bộ lọc -->
-      <form class="filter-bar" onsubmit="event.preventDefault()">
+      <form class="filter-bar" onsubmit="return false">
         <input id="search-input" type="search" placeholder="🔍 Tìm theo tiêu đề, nội dung, chủ đề..." oninput="renderTrang()">
 
         <select id="topic-filter" onchange="renderTrang()">

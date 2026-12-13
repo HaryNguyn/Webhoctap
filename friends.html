@@ -59,7 +59,7 @@
       <!-- Tìm thêm bạn mới -->
       <section class="card">
         <h3>🔍 Tìm bạn mới</h3>
-        <form class="filter-bar" onsubmit="event.preventDefault()">
+        <form class="filter-bar" onsubmit="return false">
           <input id="search-people" type="search" placeholder="Tìm theo tên hoặc tên đăng nhập..." oninput="renderTrang()">
         </form>
         <div id="people-list"></div>

@@ -179,7 +179,7 @@ function taoFormBinhLuan(postId, parentId) {
   if (parentId === "") {
     key = postId;
   }
-  let html = '<form class="comment-form" onsubmit="guiBinhLuan(event, \'' + postId + '\', \'' + parentId + '\')">';
+  let html = '<form class="comment-form" onsubmit="return guiBinhLuan(\'' + postId + '\', \'' + parentId + '\')">';
   let placeholder = "Viết câu trả lời...";
   if (parentId === "") {
     placeholder = "Viết bình luận...";
@@ -439,11 +439,10 @@ function hienOTraLoi(commentId) {
 }
 
 // Gửi bình luận hoặc câu trả lời
-function guiBinhLuan(event, postId, parentId) {
-  event.preventDefault(); // chặn form tải lại trang
+function guiBinhLuan(postId, parentId) {
   const user = layNguoiDangNhap();
   if (user === null) {
-    return;
+    return false;
   }
 
   // Mỗi ô nhập cần một id riêng: bình luận mới dùng id bài, câu trả lời dùng id bình luận cha
@@ -456,11 +455,11 @@ function guiBinhLuan(event, postId, parentId) {
 
   if (content === "") {
     hienThongBao("Bạn chưa nhập nội dung bình luận.", "error");
-    return;
+    return false;
   }
   if (media !== "" && !laLinkHopLe(media)) {
     hienThongBao("Link ảnh/video phải bắt đầu bằng http:// hoặc https://", "error");
-    return;
+    return false;
   }
 
   db.comments.push({
@@ -499,4 +498,7 @@ function guiBinhLuan(event, postId, parentId) {
   } else {
     hienThongBao("Đã gửi câu trả lời.", "success");
   }
+
+  // Trả về false để form không gửi đi và trang không bị tải lại
+  return false;
 }

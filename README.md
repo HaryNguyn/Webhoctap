@@ -104,12 +104,12 @@ Bài "Chỉ mình tôi" và bài của mod được duyệt luôn.
 **Chống XSS bằng `xuLyKyTuDacBiet()`.** Mọi chữ do người dùng nhập đều đi qua `xuLyKyTuDacBiet()` trước khi đưa vào `innerHTML`. Hàm này đổi `<` thành `&lt;` và các ký tự đặc biệt khác. Nhờ vậy nếu ai đó gõ `<script>` thì trang chỉ hiện ra chữ chứ không chạy code.
 
 **Sự kiện.**
-- Form dùng `addEventListener("submit", ...)` và gọi `event.preventDefault()` để trang không bị tải lại.
+- Form gắn sự kiện bằng `form.onsubmit = tenHam;`. Hàm kiểm tra dữ liệu rồi `return false` để trang không bị tải lại (giống ví dụ `onsubmit="return validate()"` trong bài giảng).
 - Nút trong thẻ do JS tạo ra dùng `onclick="tenHam('id')"`.
 
-**Thông báo khi chuyển trang.** Chuyển trang thì biến JS bị mất, nên thông báo được cất tạm vào `sessionStorage` (`luuThongBaoChuyenTrang()`). Trang sau đọc ra và hiện (`hienThongBaoChuyenTrang()`).
+**Thông báo khi chuyển trang.** Chuyển trang thì biến JS bị mất, nên thông báo được cất tạm vào `localStorage` (key `studyhub_flash`) (`luuThongBaoChuyenTrang()`). Trang sau đọc ra và hiện (`hienThongBaoChuyenTrang()`).
 
-**Sửa bài.** Bấm "Sửa" sẽ mở `index.html?edit=p1`. File JS đọc tham số `edit` bằng `URLSearchParams` rồi điền dữ liệu bài vào form.
+**Sửa bài.** Bấm "Sửa" sẽ mở `index.html?edit=p1`. File JS đọc `location.search` (phần `?edit=p1`), dùng `split("edit=")` lấy id rồi điền dữ liệu bài vào form.
 
 ## 5. HTML và CSS
 

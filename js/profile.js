@@ -158,25 +158,24 @@ function dienFormThongTin() {
   document.getElementById("edit-bio").value = me.bio;
 }
 
-function luuThongTin(event) {
-  event.preventDefault();
+function luuThongTin() {
   const fullName = document.getElementById("edit-fullname").value.trim();
   const email = document.getElementById("edit-email").value.trim();
   const bio = document.getElementById("edit-bio").value.trim();
 
   if (fullName.length < 2) {
     hienThongBao("Họ tên cần ít nhất 2 ký tự.", "error");
-    return;
+    return false;
   }
   if (!email.includes("@") || !email.includes(".")) {
     hienThongBao("Email không hợp lệ.", "error");
-    return;
+    return false;
   }
   // Email không được trùng với người khác
   for (let i = 0; i < db.users.length; i++) {
     if (db.users[i].id !== me.id && db.users[i].email.toLowerCase() === email.toLowerCase()) {
       hienThongBao("Email này đã có người sử dụng.", "error");
-      return;
+      return false;
     }
   }
 
@@ -187,31 +186,36 @@ function luuThongTin(event) {
   renderThanhMenu(); // cập nhật tên trên thanh menu
   renderTrang();
   hienThongBao("Đã cập nhật thông tin cá nhân.", "success");
+
+  // Trả về false để form không gửi đi và trang không bị tải lại
+  return false;
 }
 
-function doiMatKhau(event) {
-  event.preventDefault();
+function doiMatKhau() {
   const oldPassword = document.getElementById("old-password").value;
   const newPassword = document.getElementById("new-password").value;
   const confirmPassword = document.getElementById("confirm-password").value;
 
   if (oldPassword !== me.password) {
     hienThongBao("Mật khẩu hiện tại không đúng.", "error");
-    return;
+    return false;
   }
   if (newPassword.length < 6) {
     hienThongBao("Mật khẩu mới cần ít nhất 6 ký tự.", "error");
-    return;
+    return false;
   }
   if (newPassword !== confirmPassword) {
     hienThongBao("Nhập lại mật khẩu không khớp.", "error");
-    return;
+    return false;
   }
 
   me.password = newPassword;
   luuDuLieu();
   document.getElementById("password-form").reset();
   hienThongBao("Đổi mật khẩu thành công.", "success");
+
+  // Trả về false để form không gửi đi và trang không bị tải lại
+  return false;
 }
 
 // ---------- CHẠY KHI MỞ TRANG ----------

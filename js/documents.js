@@ -146,11 +146,10 @@ function chonPhamVi(scope) {
   }
 }
 
-function guiTaiLieu(event) {
-  event.preventDefault();
+function guiTaiLieu() {
   const user = layNguoiDangNhap();
   if (user === null) {
-    return;
+    return false;
   }
 
   const name = document.getElementById("doc-name").value.trim();
@@ -161,19 +160,19 @@ function guiTaiLieu(event) {
 
   if (name.length < 3) {
     hienThongBao("Tên tài liệu cần ít nhất 3 ký tự.", "error");
-    return;
+    return false;
   }
   if (subject === "") {
     hienThongBao("Vui lòng nhập môn học.", "error");
-    return;
+    return false;
   }
   if (!laLinkHopLe(link)) {
     hienThongBao("Link tài liệu phải bắt đầu bằng http:// hoặc https://", "error");
-    return;
+    return false;
   }
   if (description.length < 10) {
     hienThongBao("Mô tả cần ít nhất 10 ký tự.", "error");
-    return;
+    return false;
   }
 
   let status = "pending";
@@ -222,6 +221,9 @@ function guiTaiLieu(event) {
     }
     location.href = "documents.html";
   }
+
+  // Trả về false để form không gửi đi và trang không bị tải lại
+  return false;
 }
 
 // Mở form ở chế độ sửa (documents.html?edit=d1)
@@ -261,9 +263,9 @@ function huySua() {
 document.getElementById("doc-form").onsubmit = guiTaiLieu;
 renderTrang();
 
-// URLSearchParams giúp đọc phần sau dấu ? của địa chỉ trang.
-// params.get("edit") trả về id cần sửa, hoặc null nếu không có.
-const params = new URLSearchParams(location.search);
-if (params.get("edit") !== null) {
-  batDauSua(params.get("edit"));
+// location.search là phần sau dấu ? của địa chỉ trang, ví dụ "?edit=p1".
+// Nếu có chữ "edit=" thì cắt lấy phần phía sau, đó chính là id cần sửa.
+if (location.search.includes("edit=")) {
+  const editId = location.search.split("edit=")[1];
+  batDauSua(editId);
 }

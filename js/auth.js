@@ -13,14 +13,13 @@ function hienLoi(message) {
 }
 
 // ---------- ĐĂNG NHẬP ----------
-function dangNhap(event) {
-  event.preventDefault();
+function dangNhap() {
   const username = document.getElementById("login-username").value.trim().toLowerCase();
   const password = document.getElementById("login-password").value;
 
   if (username === "" || password === "") {
     hienLoi("Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.");
-    return;
+    return false;
   }
 
   // Tìm người dùng có tên đăng nhập và mật khẩu khớp
@@ -30,10 +29,13 @@ function dangNhap(event) {
       localStorage.setItem(LOGIN_KEY, user.id);
       luuThongBaoChuyenTrang("Xin chào " + user.fullName + "!");
       location.href = "index.html";
-      return;
+      return false;
     }
   }
   hienLoi("Tên đăng nhập hoặc mật khẩu không đúng.");
+
+  // Trả về false để form không gửi đi và trang không bị tải lại
+  return false;
 }
 
 // Hiện / ẩn mật khẩu bằng cách đổi type của ô nhập
@@ -62,8 +64,7 @@ function laTenDangNhapHopLe(username) {
 }
 
 // ---------- ĐĂNG KÝ ----------
-function dangKy(event) {
-  event.preventDefault();
+function dangKy() {
   const username = document.getElementById("reg-username").value.trim().toLowerCase();
   const fullName = document.getElementById("reg-fullname").value.trim();
   const email = document.getElementById("reg-email").value.trim();
@@ -73,38 +74,38 @@ function dangKy(event) {
 
   if (!laTenDangNhapHopLe(username)) {
     hienLoi("Tên đăng nhập dài 3-20 ký tự, chỉ gồm chữ không dấu, số và dấu _.");
-    return;
+    return false;
   }
   if (fullName.length < 2) {
     hienLoi("Vui lòng nhập họ và tên.");
-    return;
+    return false;
   }
   if (!email.includes("@") || !email.includes(".")) {
     hienLoi("Email không hợp lệ.");
-    return;
+    return false;
   }
   if (password.length < 6) {
     hienLoi("Mật khẩu cần ít nhất 6 ký tự.");
-    return;
+    return false;
   }
   if (password !== confirmPassword) {
     hienLoi("Nhập lại mật khẩu không khớp.");
-    return;
+    return false;
   }
   if (!agree) {
     hienLoi("Bạn cần đồng ý với quy tắc cộng đồng.");
-    return;
+    return false;
   }
 
   // Kiểm tra trùng tên đăng nhập hoặc email
   for (let i = 0; i < db.users.length; i++) {
     if (db.users[i].username === username) {
       hienLoi("Tên đăng nhập đã có người sử dụng.");
-      return;
+      return false;
     }
     if (db.users[i].email.toLowerCase() === email.toLowerCase()) {
       hienLoi("Email đã có người sử dụng.");
-      return;
+      return false;
     }
   }
 
@@ -129,6 +130,9 @@ function dangKy(event) {
   localStorage.setItem(LOGIN_KEY, newUser.id);
   luuThongBaoChuyenTrang("Đăng ký thành công! Chào mừng " + fullName + ".");
   location.href = "index.html";
+
+  // Trả về false để form không gửi đi và trang không bị tải lại
+  return false;
 }
 
 // ---------- GẮN SỰ KIỆN CHO FORM CÓ TRÊN TRANG ----------

@@ -186,11 +186,10 @@ function chonPhamVi(scope) {
 }
 
 // Xử lý khi bấm nút "Đăng bài" / "Lưu thay đổi"
-function guiBaiViet(event) {
-  event.preventDefault();
+function guiBaiViet() {
   const user = layNguoiDangNhap();
   if (user === null) {
-    return;
+    return false;
   }
 
   const title = document.getElementById("post-title").value.trim();
@@ -202,19 +201,19 @@ function guiBaiViet(event) {
   // Kiểm tra dữ liệu nhập
   if (title.length < 5) {
     hienThongBao("Tiêu đề cần ít nhất 5 ký tự.", "error");
-    return;
+    return false;
   }
   if (content.length < 10) {
     hienThongBao("Nội dung cần ít nhất 10 ký tự.", "error");
-    return;
+    return false;
   }
   if (topic === "") {
     hienThongBao("Vui lòng nhập chủ đề.", "error");
-    return;
+    return false;
   }
   if (media !== "" && !laLinkHopLe(media)) {
     hienThongBao("Link ảnh/video phải bắt đầu bằng http:// hoặc https://", "error");
-    return;
+    return false;
   }
 
   // Bài của mod hoặc bài "Chỉ mình tôi" không cần duyệt
@@ -266,6 +265,9 @@ function guiBaiViet(event) {
     }
     location.href = "index.html";
   }
+
+  // Trả về false để form không gửi đi và trang không bị tải lại
+  return false;
 }
 
 // Mở form ở chế độ sửa bài (khi địa chỉ có dạng index.html?edit=p1)
@@ -307,9 +309,9 @@ document.getElementById("post-form").onsubmit = guiBaiViet;
 renderTrang();
 
 // Đọc tham số "edit" trên thanh địa chỉ, ví dụ index.html?edit=p1
-// URLSearchParams giúp đọc phần sau dấu ? của địa chỉ trang.
-// params.get("edit") trả về id cần sửa, hoặc null nếu không có.
-const params = new URLSearchParams(location.search);
-if (params.get("edit") !== null) {
-  batDauSua(params.get("edit"));
+// location.search là phần sau dấu ? của địa chỉ trang, ví dụ "?edit=p1".
+// Nếu có chữ "edit=" thì cắt lấy phần phía sau, đó chính là id cần sửa.
+if (location.search.includes("edit=")) {
+  const editId = location.search.split("edit=")[1];
+  batDauSua(editId);
 }

@@ -91,7 +91,7 @@
       </section>
 
       <!-- Tìm kiếm, lọc, sắp xếp -->
-      <form class="filter-bar" onsubmit="event.preventDefault()">
+      <form class="filter-bar" onsubmit="return false">
         <input id="search-input" type="search" placeholder="🔍 Tìm theo tên, mô tả, môn học..." oninput="renderTrang()">
 
         <select id="subject-filter" onchange="renderTrang()">
