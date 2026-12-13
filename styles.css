@@ -1,13 +1,3 @@
-/* =============================================================
-   FILE styles.css - GIAO DIỆN CHUNG CHO TẤT CẢ CÁC TRANG
-   -------------------------------------------------------------
-   1. Biến màu       2. Thiết lập chung   3. Nút bấm
-   4. Thanh menu     5. Banner            6. Bố cục 2 cột
-   7. Thẻ (card)     8. Form              9. Bài viết, bình luận
-   10. Tài liệu      11. Bạn bè, cá nhân  12. Bảng, thống kê, tab
-   13. Chân trang, thông báo              14. Responsive
-   ============================================================= */
-
 /* ---------- 1. BIẾN MÀU (dùng lại ở nhiều chỗ) ---------- */
 :root {
   --primary: #1d4ed8;        /* xanh dương chủ đạo */

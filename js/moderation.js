@@ -1,13 +1,3 @@
-// =============================================================
-// FILE moderation.js - TRANG KIỂM DUYỆT (moderation.html)
-// -------------------------------------------------------------
-// Chỉ người kiểm duyệt (role = "mod") được vào trang này.
-// Gồm 3 tab:
-//  1. Hàng chờ duyệt: duyệt / yêu cầu sửa / loại bỏ nội dung.
-//  2. Báo cáo: xử lý các báo cáo của người dùng.
-//  3. Thống kê: chủ đề được quan tâm, nội dung hữu ích, ...
-// =============================================================
-
 const me = batBuocDangNhap();
 if (me !== null && !laKiemDuyetVien(me)) {
   luuThongBaoChuyenTrang("Chỉ người kiểm duyệt mới vào được trang này.");

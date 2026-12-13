@@ -1,10 +1,3 @@
-// =============================================================
-// FILE profile.js - TRANG CÁ NHÂN (profile.html)
-// -------------------------------------------------------------
-// Chức năng: hiển thị thông tin, thống kê, bảng bài viết và tài liệu
-// của tôi, sửa thông tin, đổi mật khẩu, xem nội dung đã lưu.
-// =============================================================
-
 const me = batBuocDangNhap();
 
 // ---------- VẼ LẠI TRANG ----------

@@ -1,12 +1,3 @@
-// =============================================================
-// FILE friends.js - TRANG BẠN BÈ (friends.html)
-// -------------------------------------------------------------
-// Chức năng: gửi lời mời, chấp nhận, từ chối, thu hồi lời mời,
-// hủy kết bạn, tìm người dùng khác.
-// Lời mời được lưu trong db.friendRequests: { fromId, toId }
-// Khi chấp nhận: thêm id của nhau vào mảng friends của cả 2 người.
-// =============================================================
-
 // Trang này bắt buộc đăng nhập
 const me = batBuocDangNhap();
 

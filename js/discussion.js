@@ -1,10 +1,3 @@
-// =============================================================
-// FILE discussion.js - TRANG THẢO LUẬN (index.html)
-// -------------------------------------------------------------
-// Chức năng: đăng bài, sửa bài, tìm kiếm, lọc, sắp xếp bài viết.
-// (Thích, lưu, bình luận, báo cáo nằm trong cards.js)
-// =============================================================
-
 // Id bài đang sửa ("" nghĩa là đang tạo bài mới)
 let editingPostId = "";
 

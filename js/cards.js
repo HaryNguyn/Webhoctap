@@ -1,11 +1,3 @@
-// =============================================================
-// FILE cards.js - THẺ BÀI VIẾT, THẺ TÀI LIỆU VÀ CÁC NÚT TƯƠNG TÁC
-// -------------------------------------------------------------
-// Dùng chung cho trang Thảo luận, Tài liệu và Cá nhân.
-// Mỗi trang phải tự viết hàm renderTrang() để vẽ lại trang
-// sau khi người dùng bấm Thích, Lưu, Bình luận, ...
-// =============================================================
-
 // Id của bình luận đang được trả lời (để hiện ô trả lời bên dưới nó)
 let replyingCommentId = "";
 

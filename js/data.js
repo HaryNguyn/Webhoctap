@@ -1,12 +1,3 @@
-// =============================================================
-// FILE data.js - DỮ LIỆU CỦA WEBSITE
-// -------------------------------------------------------------
-// Website không có server, nên mọi dữ liệu được lưu trong
-// localStorage của trình duyệt dưới dạng chuỗi JSON.
-//  - Lần đầu mở web: chưa có dữ liệu -> dùng dữ liệu mẫu bên dưới.
-//  - Các lần sau: đọc dữ liệu đã lưu trong localStorage ra dùng.
-// =============================================================
-
 // Tên "ngăn kéo" trong localStorage để cất dữ liệu
 const DATA_KEY = "studyhub_data";
 const LOGIN_KEY = "studyhub_current_user";

@@ -59,7 +59,7 @@ Mỗi trang HTML nạp các file JS theo thứ tự **data.js → common.js → 
 | Kết bạn, chấp nhận, từ chối, thu hồi, hủy kết bạn | `friends.js` | `guiLoiMoi()`, `chapNhanLoiMoi()`, ... |
 | Thảo luận, chia sẻ với bạn bè | phạm vi "Bạn bè" + bộ lọc "Bài của bạn bè" | `duocXem()`, `laBanBe()` |
 | Xem, sửa thông tin cá nhân, đổi mật khẩu, thống kê | `profile.js` | `renderThongKe()`, `luuThongTin()`, `doiMatKhau()` |
-| Thông báo (🔔) khi có bình luận, lời mời kết bạn, bài được duyệt / bị yêu cầu sửa / bị gỡ | `data.js`, `common.js` | `themThongBao()`, `moThongBao()` |
+| Thông báo khi có bình luận, lời mời kết bạn, bài được duyệt / bị yêu cầu sửa / bị gỡ | `data.js`, `common.js` | `themThongBao()`, `moThongBao()` |
 
 ### Tác nhân 2: Người kiểm duyệt (có thêm trang `moderation.html`)
 

@@ -1,10 +1,3 @@
-// =============================================================
-// FILE documents.js - TRANG TÀI LIỆU (documents.html)
-// -------------------------------------------------------------
-// Chức năng: chia sẻ, sửa, tìm kiếm, lọc, sắp xếp tài liệu.
-// (Thích, lưu, báo cáo, xóa nằm trong cards.js)
-// =============================================================
-
 // Id tài liệu đang sửa ("" nghĩa là đang chia sẻ tài liệu mới)
 let editingDocId = "";
 

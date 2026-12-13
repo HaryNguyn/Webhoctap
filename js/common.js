@@ -1,12 +1,3 @@
-// =============================================================
-// FILE common.js - CÁC HÀM DÙNG CHUNG CHO MỌI TRANG
-// -------------------------------------------------------------
-// Gồm: tìm người dùng, kiểm tra quyền xem, xử lý chữ an toàn,
-// định dạng ngày, thanh menu, thông báo nhỏ (toast).
-// =============================================================
-
-// ---------- 1. NGƯỜI DÙNG ĐANG ĐĂNG NHẬP ----------
-
 // Trả về người dùng đang đăng nhập, hoặc null nếu là khách
 function layNguoiDangNhap() {
   const userId = localStorage.getItem(LOGIN_KEY);
