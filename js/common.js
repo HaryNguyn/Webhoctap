@@ -1,5 +1,4 @@
 // ---------- 1. NGƯỜI DÙNG ĐANG ĐĂNG NHẬP ----------
-// // Trả về người dùng đang đăng nhập, hoặc null nếu là khách
 function layNguoiDangNhap() {
   const userId = localStorage.getItem(LOGIN_KEY);
   if (userId === null) {
@@ -8,7 +7,6 @@ function layNguoiDangNhap() {
   return timNguoiDung(userId);
 }
 
-// Tìm người dùng theo id
 function timNguoiDung(userId) {
   for (let i = 0; i < db.users.length; i++) {
     if (db.users[i].id === userId) {
@@ -18,7 +16,6 @@ function timNguoiDung(userId) {
   return null;
 }
 
-// Lấy tên hiển thị của người dùng theo id
 function layTenNguoiDung(userId) {
   const user = timNguoiDung(userId);
   if (user === null) {
@@ -27,12 +24,13 @@ function layTenNguoiDung(userId) {
   return user.fullName;
 }
 
-// Kiểm tra người dùng có phải người kiểm duyệt không
 function laKiemDuyetVien(user) {
-  return user !== null && user.role === "mod";
+  if (user === null) {
+    return false;
+  }
+  return user.role === "mod";
 }
 
-// Bắt buộc đăng nhập: nếu là khách thì chuyển sang trang đăng nhập
 function batBuocDangNhap() {
   const user = layNguoiDangNhap();
   if (user === null) {
@@ -42,7 +40,6 @@ function batBuocDangNhap() {
   return user;
 }
 
-// Đăng xuất
 function dangXuat() {
   localStorage.removeItem(LOGIN_KEY);
   luuThongBaoChuyenTrang("Bạn đã đăng xuất.");
@@ -51,7 +48,6 @@ function dangXuat() {
 
 // ---------- 2. QUYỀN XEM NỘI DUNG ----------
 
-// Hai người có phải bạn bè không
 function laBanBe(user, otherId) {
   if (user === null) {
     return false;
@@ -59,14 +55,7 @@ function laBanBe(user, otherId) {
   return user.friends.includes(otherId);
 }
 
-// Kiểm tra "user" có được xem bài viết / tài liệu "item" không
-// Quy tắc:
-//  1. Tác giả luôn xem được bài của mình.
-//  2. Bài "Chỉ mình tôi" thì không ai khác xem được (kể cả mod).
-//  3. Mod xem được mọi bài còn lại (kể cả bài chờ duyệt).
-//  4. Người khác chỉ xem được bài ĐÃ DUYỆT:
-//     - Công khai: ai cũng xem được (kể cả khách).
-//     - Bạn bè: chỉ bạn bè của tác giả xem được.
+// Kiểm tra quyền theo thứ tự: tác giả, phạm vi riêng tư, mod, trạng thái và phạm vi chia sẻ.
 function duocXem(user, item) {
   if (user !== null && user.id === item.authorId) {
     return true;
@@ -88,12 +77,9 @@ function duocXem(user, item) {
 
 // ---------- 3. XỬ LÝ CHỮ & ĐỊNH DẠNG ----------
 
-// Đổi các ký tự đặc biệt của HTML thành dạng an toàn.
-// Mục đích: nếu người dùng gõ "<script>" thì chỉ hiện ra chữ,
-// không bị trình duyệt chạy như code (chống tấn công XSS).
 function xuLyKyTuDacBiet(text) {
   let result = String(text);
-  result = result.replaceAll("&", "&amp;"); // phải đổi dấu & trước tiên
+  result = result.replaceAll("&", "&amp;"); // Đổi & trước để không làm hỏng các mã HTML tạo sau.
   result = result.replaceAll("<", "&lt;");
   result = result.replaceAll(">", "&gt;");
   result = result.replaceAll('"', "&quot;");
@@ -101,33 +87,36 @@ function xuLyKyTuDacBiet(text) {
   return result;
 }
 
-// Link hợp lệ phải bắt đầu bằng http:// hoặc https://
 function laLinkHopLe(link) {
   return link.startsWith("http://") || link.startsWith("https://");
 }
 
-// Đổi thời gian dạng ISO thành dạng dễ đọc, ví dụ "14:30 12/10/2026"
 function dinhDangNgay(isoText) {
   const date = new Date(isoText);
   return date.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
     + " " + date.toLocaleDateString("vi-VN");
 }
 
-// Chữ hiển thị của phạm vi
 function tenPhamVi(scope) {
-  if (scope === "public") return "Công khai";
-  if (scope === "friends") return "Bạn bè";
+  if (scope === "public") {
+    return "Công khai";
+  }
+  if (scope === "friends") {
+    return "Bạn bè";
+  }
   return "Chỉ mình tôi";
 }
 
-// Chữ hiển thị của trạng thái kiểm duyệt
 function tenTrangThai(status) {
-  if (status === "approved") return "Đã duyệt";
-  if (status === "pending") return "Chờ duyệt";
+  if (status === "approved") {
+    return "Đã duyệt";
+  }
+  if (status === "pending") {
+    return "Chờ duyệt";
+  }
   return "Cần chỉnh sửa";
 }
 
-// Tạo huy hiệu (badge) phạm vi và trạng thái
 function nhanPhamVi(scope) {
   return '<span class="badge badge-' + scope + '">' + tenPhamVi(scope) + "</span>";
 }
@@ -136,13 +125,11 @@ function nhanTrangThai(status) {
   return '<span class="badge badge-' + status + '">' + tenTrangThai(status) + "</span>";
 }
 
-// Ảnh đại diện: lấy chữ cái đầu của tên
 function taoAnhDaiDien(userId) {
   const name = layTenNguoiDung(userId);
   return '<span class="avatar">' + xuLyKyTuDacBiet(name.charAt(0).toUpperCase()) + "</span>";
 }
 
-// Hiển thị ảnh / video từ đường link người dùng đính kèm
 function taoAnhVideo(link) {
   if (link === "" || !laLinkHopLe(link)) {
     return "";
@@ -150,41 +137,33 @@ function taoAnhVideo(link) {
   const safeLink = xuLyKyTuDacBiet(link);
   const lower = link.toLowerCase();
 
-  // Link ảnh
   if (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png")
     || lower.endsWith(".gif") || lower.endsWith(".webp")) {
     return '<img class="media" src="' + safeLink + '" alt="Ảnh đính kèm">';
   }
 
-  // Link video
   if (lower.endsWith(".mp4") || lower.endsWith(".webm")) {
     return '<video class="media" src="' + safeLink + '" controls></video>';
   }
 
-  // Link YouTube: lấy mã video rồi nhúng bằng thẻ iframe
-  // Ví dụ: https://www.youtube.com/watch?v=abc123&t=10  ->  mã video là "abc123"
-  // split(x) cắt chuỗi tại x thành mảng; [1] là phần phía sau, [0] là phần phía trước
   let videoId = "";
   if (link.includes("youtube.com/watch?v=")) {
-    const phanSauV = link.split("v=")[1];      // "abc123&t=10"
-    videoId = phanSauV.split("&")[0];           // "abc123"
+    const phanSauV = link.split("v=")[1];
+    videoId = phanSauV.split("&")[0];
   } else if (link.includes("youtu.be/")) {
-    const phanSau = link.split("youtu.be/")[1]; // "abc123?t=10"
-    videoId = phanSau.split("?")[0];            // "abc123"
+    const phanSau = link.split("youtu.be/")[1];
+    videoId = phanSau.split("?")[0];
   }
   if (videoId !== "") {
     return '<iframe class="media media-youtube" src="https://www.youtube.com/embed/' + xuLyKyTuDacBiet(videoId)
       + '" title="Video YouTube" allowfullscreen></iframe>';
   }
 
-  // Link khác: hiện thành đường link bình thường
   return '<a class="media-link" href="' + safeLink + '" target="_blank">Mở liên kết đính kèm</a>';
 }
 
 // ---------- 4. THÔNG BÁO NHỎ (TOAST) ----------
 
-// Hiện một thông báo ở góc màn hình rồi tự ẩn sau 3 giây
-// type = "success" (xanh) hoặc "error" (đỏ)
 function hienThongBao(message, type) {
   const toast = document.getElementById("toast");
   toast.textContent = message;
@@ -198,8 +177,6 @@ function hienThongBao(message, type) {
   }, 3000);
 }
 
-// Khi chuyển sang trang khác, biến JS bị mất.
-// Vì vậy ta cất tạm thông báo vào localStorage, trang sau đọc ra, hiện lên rồi xóa đi.
 function luuThongBaoChuyenTrang(message) {
   localStorage.setItem("studyhub_flash", message);
 }
@@ -214,12 +191,10 @@ function hienThongBaoChuyenTrang() {
 
 // ---------- 5. THANH MENU (HEADER) ----------
 
-// Cập nhật thanh menu theo trạng thái đăng nhập
 function renderThanhMenu() {
   const user = layNguoiDangNhap();
   const userArea = document.getElementById("user-area");
 
-  // Các link chỉ dành cho thành viên đã đăng nhập (Bạn bè, Cá nhân)
   const memberLinks = document.getElementsByClassName("member-only");
   for (let i = 0; i < memberLinks.length; i++) {
     if (user === null) {
@@ -229,7 +204,6 @@ function renderThanhMenu() {
     }
   }
 
-  // Link Kiểm duyệt chỉ hiện với mod
   const modLink = document.getElementById("mod-link");
   if (laKiemDuyetVien(user)) {
     modLink.style.display = "";
@@ -259,7 +233,6 @@ function renderThanhMenu() {
 
 // ---------- 6. THÔNG BÁO (NÚT CHUÔNG) ----------
 
-// Lấy các thông báo của người dùng, mới nhất ở trên
 function layThongBaoCuaToi(user) {
   const result = [];
   for (let i = db.notifications.length - 1; i >= 0; i--) {
@@ -270,7 +243,6 @@ function layThongBaoCuaToi(user) {
   return result;
 }
 
-// Số chấm đỏ trên chuông = số thông báo chưa đọc
 function taoSoThongBao(user) {
   const list = layThongBaoCuaToi(user);
   let unread = 0;
@@ -285,7 +257,6 @@ function taoSoThongBao(user) {
   return '<span id="bell-count" class="bell-count">' + unread + "</span>";
 }
 
-// Bấm chuông: hiện / ẩn danh sách thông báo
 function moThongBao() {
   const user = layNguoiDangNhap();
   const panel = document.getElementById("notification-panel");
@@ -295,14 +266,12 @@ function moThongBao() {
     return;
   }
 
-  // Tạo danh sách (tối đa 10 thông báo gần nhất)
   const list = layThongBaoCuaToi(user);
   let html = "<h4>Thông báo</h4>";
   if (list.length === 0) {
     html += '<p class="muted">Bạn chưa có thông báo nào.</p>';
   }
   for (let i = 0; i < list.length && i < 10; i++) {
-    // Thông báo chưa đọc có thêm lớp "unread" để tô nền khác
     let className = "notification";
     if (!list[i].read) {
       className = "notification unread";
@@ -314,7 +283,6 @@ function moThongBao() {
   panel.innerHTML = html;
   panel.style.display = "block";
 
-  // Đã mở xem thì đánh dấu tất cả là đã đọc, xóa số trên chuông
   for (let i = 0; i < list.length; i++) {
     list[i].read = true;
   }
@@ -325,10 +293,8 @@ function moThongBao() {
   }
 }
 
-// Bật / tắt menu trên điện thoại (nút ☰)
 function moMenu() {
   const nav = document.getElementById("main-nav");
-  // Đang đóng thì mở ra (thêm lớp "open"), đang mở thì đóng lại
   if (nav.className === "nav") {
     nav.className = "nav open";
   } else {
@@ -336,6 +302,6 @@ function moMenu() {
   }
 }
 
-// Chạy khi mở bất kỳ trang nào
+// Khởi tạo giao diện chung sau khi HTML được nạp.
 renderThanhMenu();
 hienThongBaoChuyenTrang();

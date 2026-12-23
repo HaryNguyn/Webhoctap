@@ -124,6 +124,12 @@ function taoDuLieuMau() {
         link: "https://learnenglish.britishcouncil.org/", subject: "Ngoại ngữ",
         description: "Trang học tiếng Anh miễn phí, chỉ chia sẻ cho bạn bè.",
         scope: "friends", status: "approved", modNote: "", likes: ["u1"], dislikes: [], createdAt: soNgayTruoc(1)
+      },
+      {
+        id: "d5", authorId: "u1", name: "Ảnh minh họa: Cùng nhau học tập",
+        link: "assets/images.jpg", subject: "Kỹ năng học tập",
+        description: "Hình minh họa các bạn học sinh cùng đọc sách và học tập.",
+        scope: "public", status: "approved", modNote: "", likes: [], dislikes: [], createdAt: soNgayTruoc(0)
       }
     ],
 

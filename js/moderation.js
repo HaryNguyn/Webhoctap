@@ -76,8 +76,12 @@ function tinhMucUuTien(item) {
 }
 
 function nhanUuTien(level) {
-  if (level === 3) return '<span class="badge badge-high">Ưu tiên cao</span>';
-  if (level === 2) return '<span class="badge badge-medium">Ưu tiên trung bình</span>';
+  if (level === 3) {
+    return '<span class="badge badge-high">Ưu tiên cao</span>';
+  }
+  if (level === 2) {
+    return '<span class="badge badge-medium">Ưu tiên trung bình</span>';
+  }
   return '<span class="badge badge-low">Ưu tiên thấp</span>';
 }
 

@@ -14,8 +14,6 @@ Sản phẩm cuối kỳ, viết bằng **HTML, CSS và JavaScript thuần**: kh
 | `linh`, `minh` | `123456` | Người đăng bài |
 | `mod` | `123456` | Người kiểm duyệt |
 
-Nút **"Khôi phục dữ liệu mẫu"** ở chân trang xóa hết thay đổi và quay về dữ liệu ban đầu.
-
 ## 2. Cấu trúc thư mục
 
 ```text
@@ -27,6 +25,8 @@ StudyHub/
 ├── login.html        Đăng nhập
 ├── register.html     Đăng ký
 ├── moderation.html   Trang Kiểm duyệt (chỉ mod)
+├── HUONG_DAN_DOC_DU_AN.md Hướng dẫn đọc dự án cho người mới
+├── HUONG_DAN_COMMON.md   Giải thích các hàm dùng chung
 ├── styles.css        Toàn bộ giao diện
 ├── assets/           Hình ảnh (logo)
 └── js/
@@ -41,7 +41,7 @@ StudyHub/
     └── moderation.js  Riêng cho moderation.html
 ```
 
-Mỗi trang HTML nạp các file JS theo thứ tự **data.js → common.js → cards.js → file riêng của trang**. File sau dùng được biến và hàm của file trước.
+Mỗi trang HTML nạp các file JS theo thứ tự **data.js → common.js → cards.js → file riêng của trang**. File sau dùng được biến và hàm của file trước. Người mới có thể đọc [hướng dẫn đọc dự án](HUONG_DAN_DOC_DU_AN.md) trước.
 
 ## 3. Chức năng theo yêu cầu đề bài
 
@@ -75,6 +75,8 @@ Mỗi trang HTML nạp các file JS theo thứ tự **data.js → common.js → 
 Chỉ xem được bài viết và tài liệu **Công khai đã duyệt**. Bấm Thích, Lưu hay Báo cáo thì web nhắc đăng nhập.
 
 ## 4. Những kiến thức chính cần hiểu
+
+Lộ trình đọc và giải thích các khái niệm dùng trong dự án nằm ở [HUONG_DAN_DOC_DU_AN.md](HUONG_DAN_DOC_DU_AN.md). Chi tiết riêng về các hàm dùng chung nằm ở [HUONG_DAN_COMMON.md](HUONG_DAN_COMMON.md).
 
 **Lưu dữ liệu bằng localStorage.** `localStorage` chỉ lưu được chuỗi. Vì vậy:
 - Khi lưu: `JSON.stringify(db)` đổi object thành chuỗi.
