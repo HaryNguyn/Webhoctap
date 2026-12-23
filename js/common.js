@@ -131,7 +131,8 @@ function taoAnhDaiDien(userId) {
 }
 
 function taoAnhVideo(link) {
-  if (link === "" || !laLinkHopLe(link)) {
+  const isLocalAsset = link.startsWith("assets/") && !link.includes("..");
+  if (link === "" || (!laLinkHopLe(link) && !isLocalAsset)) {
     return "";
   }
   const safeLink = xuLyKyTuDacBiet(link);

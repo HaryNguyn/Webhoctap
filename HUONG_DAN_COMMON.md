@@ -21,7 +21,7 @@ Các hàm như `tenPhamVi()` và `dinhDangNgay()` đổi dữ liệu thành dạ
 
 `xuLyKyTuDacBiet()` đổi các ký tự có ý nghĩa trong HTML, ví dụ `<` thành `&lt;`, để nội dung người dùng nhập được hiển thị như chữ. Khi ghép dữ liệu vào chuỗi HTML, cần xử lý dữ liệu trước khi gán chuỗi vào `innerHTML`.
 
-`taoAnhVideo()` kiểm tra phần cuối của link để nhận diện ảnh hoặc video; link YouTube được chuyển thành link nhúng. Link không thuộc các loại đó sẽ được hiển thị như một liên kết thông thường. `laLinkHopLe()` chỉ kiểm tra link bắt đầu bằng `http://` hoặc `https://`.
+`taoAnhVideo()` nhận link web `http://` hoặc `https://`, và đường dẫn tương đối trong thư mục `assets/`. Hàm kiểm tra phần cuối của link để nhận diện ảnh hoặc video; link YouTube được chuyển thành link nhúng. Link không thuộc các loại đó sẽ được hiển thị như một liên kết thông thường. `laLinkHopLe()` chỉ kiểm tra link web và được dùng để kiểm tra link nhập từ form.
 
 ## Thông báo
 
